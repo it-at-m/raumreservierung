@@ -141,7 +141,13 @@ import type {
 import type { SortItem } from "@/types/SortItem";
 import type { TableHeader } from "@/types/TableHeader.ts";
 
-import { mdiCalendarEditOutline, mdiCalendarExportOutline, mdiCheck, mdiExport, mdiMinus } from "@mdi/js";
+import {
+  mdiCalendarEditOutline,
+  mdiCalendarExportOutline,
+  mdiCheck,
+  mdiExport,
+  mdiMinus,
+} from "@mdi/js";
 import { useRouteQuery } from "@vueuse/router";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
