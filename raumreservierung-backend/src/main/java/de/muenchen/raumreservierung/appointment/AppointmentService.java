@@ -10,6 +10,8 @@ import de.muenchen.raumreservierung.security.Authorities;
 import jakarta.validation.Valid;
 import java.time.Duration;
 import java.time.OffsetDateTime;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
@@ -18,6 +20,7 @@ import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import net.fortuna.ical4j.model.Recur;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -33,6 +36,9 @@ import org.springframework.transaction.annotation.Transactional;
 public class AppointmentService {
     private final AppointmentRepository appointmentRepository;
     private final ApplicationEventPublisher publisher;
+
+    @Value("${raumreservierung.time-zone}")
+    private ZoneId zone;
 
     @PreAuthorize(Authorities.APPOINTMENT_SELF)
     public Page<Appointment> getAppointmentsByPageableAndFilter(final Pageable pageable, @Valid final AppointmentFilterDTO appointmentFilterDTO) {
@@ -89,16 +95,17 @@ public class AppointmentService {
         final Duration offsetAppointmentEnd = Duration.between(base.appointmentStart(), base.appointmentEnd());
 
         final String rrule = parse(booking.getRecurringRule());
-        final Recur<OffsetDateTime> recur = new Recur<>(rrule);
+        final Recur<ZonedDateTime> recur = new Recur<>(rrule);
 
-        final OffsetDateTime seed = base.appointmentStart();
-        final OffsetDateTime limit = recur.getUntil() != null
+        final ZonedDateTime seed = base.appointmentStart().atZoneSameInstant(zone);
+        final ZonedDateTime limit = recur.getUntil() != null
                 ? recur.getUntil()
                 : seed.plusYears(1);
 
-        final List<OffsetDateTime> dates = recur.getDates(seed, seed, limit);
+        final List<ZonedDateTime> dates = recur.getDates(seed, seed, limit);
 
-        return dates.stream().map(date -> {
+        return dates.stream().map(zoned -> {
+            final OffsetDateTime date = zoned.toOffsetDateTime();
             final ScheduleTemplate newSchedule = new ScheduleTemplate(
                     date.plus(offsetOccupancyStart),
                     date.plus(offsetOccupancyEnd),
@@ -110,11 +117,6 @@ public class AppointmentService {
             app.setSchedule(newSchedule);
             return app;
         }).collect(Collectors.toSet());
-    }
-
-    public List<Appointment> findAppointmentsInRange(final OffsetDateTime rangeStart, final OffsetDateTime rangeEnd) {
-        final AppointmentFilterDTO filter = new AppointmentFilterDTO(rangeStart, rangeEnd, null, null);
-        return appointmentRepository.findAll(AppointmentSpecificationBuilder.fromFilter(filter));
     }
 
     public boolean existsFutureAppointmentForRoom(final UUID roomId) {
