@@ -20,7 +20,6 @@ import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import net.fortuna.ical4j.model.Recur;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -36,9 +35,6 @@ import org.springframework.transaction.annotation.Transactional;
 public class AppointmentService {
     private final AppointmentRepository appointmentRepository;
     private final ApplicationEventPublisher publisher;
-
-    @Value("${raumreservierung.time-zone}")
-    private ZoneId zone;
 
     @PreAuthorize(Authorities.APPOINTMENT_SELF)
     public Page<Appointment> getAppointmentsByPageableAndFilter(final Pageable pageable, @Valid final AppointmentFilterDTO appointmentFilterDTO) {
@@ -97,7 +93,7 @@ public class AppointmentService {
         final String rrule = parse(booking.getRecurringRule());
         final Recur<ZonedDateTime> recur = new Recur<>(rrule);
 
-        final ZonedDateTime seed = base.appointmentStart().atZoneSameInstant(zone);
+        final ZonedDateTime seed = base.appointmentStart().atZoneSameInstant(ZoneId.systemDefault());
         final ZonedDateTime limit = recur.getUntil() != null
                 ? recur.getUntil()
                 : seed.plusYears(1);
