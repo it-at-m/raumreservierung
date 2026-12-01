@@ -153,8 +153,10 @@
     "roomEditView": {
       "deactivationConfirmTitle": "Raum deaktivieren",
       "deactivationFutureBookingsWarning": "Dieser Raum wird in zukünftigen Buchungen verwendet. Sie können den Raum dennoch deaktivieren.",
-      "pictureExceedingMaxSize": "Das Bild darf maximal 5 MB groß sein.",
-      "pictureUploadError": "Das Bild konnte nicht hochgeladen werden."
+      "pictureUpload": {
+        "maxSizeError": "Das Bild darf maximal {maxSize} MB groß sein.",
+        "genericError": "Das Bild konnte nicht hochgeladen werden."
+      }
     },
     "bookingDetailsView": {
       "header": "Buchungsdetails",

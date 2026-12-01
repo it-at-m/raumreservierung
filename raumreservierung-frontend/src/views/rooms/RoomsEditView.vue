@@ -212,6 +212,14 @@
               :disabled="uploadFileLoading"
               :model-value="pictureMetaData"
               :error-messages="pictureUploadError"
+              :rules="[
+                rules.maxFileSize(
+                  MAX_PICTURE_SIZE_BYTES,
+                  t('views.roomEditView.pictureUpload.maxSizeError', {
+                    maxSize: 5,
+                  })
+                ),
+              ]"
               clearable
               color="accent"
               show-size
@@ -392,11 +400,15 @@ const isDeletable = ref<boolean>(false);
 
 const contactPersonObject = ref<FindById200Response | string>();
 
-const pictureUploadError = ref<string | undefined>();
-
 type DialogMode = "delete" | "deactivate" | null;
 const dialogMode = ref<DialogMode>(null);
 const showDialog = computed(() => dialogMode.value !== null);
+
+const pictureUploadError = computed(() =>
+  uploadFileError.value
+    ? t("views.roomEditView.pictureUpload.genericError")
+    : undefined
+);
 
 const { t } = useI18n();
 
@@ -458,19 +470,15 @@ watch(
 );
 
 const uploadPicture = async (value: File | File[]) => {
-  pictureUploadError.value = undefined;
   const pictureToUpload = Array.isArray(value) ? value[0] : value;
 
   if (pictureToUpload) {
     if (pictureToUpload.size > MAX_PICTURE_SIZE_BYTES) {
-      pictureUploadError.value = t(
-        "views.roomEditView.pictureExceedingMaxSize"
-      );
+      pictureMetaData.value = pictureToUpload;
       return;
     }
     await uploadFile({ file: pictureToUpload });
     if (uploadFileError.value) {
-      pictureUploadError.value = t("views.roomEditView.pictureUploadError");
       return;
     }
   }
