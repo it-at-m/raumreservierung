@@ -180,7 +180,7 @@ const routes: RouteRecordRaw[] = [
     name: ROUTES.BOOKINGS_CALENDAR,
     component: BookingsCalendarView,
     meta: {
-      requiredPrivileges: ["bookings:manage"],
+      requiredPrivileges: ["bookings:read"],
     },
   },
   {
