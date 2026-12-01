@@ -23,16 +23,12 @@ import org.mapstruct.Context;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.Named;
-import org.springframework.beans.factory.annotation.Value;
 
 @Mapper
 @SuppressWarnings({ "PMD.CommentDefaultAccessModifier" })
 public abstract class WeekScheduleMapper {
     private static final DateTimeFormatter TIME_FORMAT = DateTimeFormatter.ofPattern("HH:mm");
     private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("dd.MM");
-
-    @Value("${raumreservierung.time-zone}")
-    private ZoneId zone;
 
     @Mapping(target = "occupancyTime", source = "schedule", qualifiedByName = "occupancyTime")
     @Mapping(target = "appointmentTime", source = "schedule", qualifiedByName = "appointmentTime")
@@ -51,8 +47,8 @@ public abstract class WeekScheduleMapper {
 
     private String timeRangeForDay(final OffsetDateTime start, final OffsetDateTime end,
                                    final LocalDate day) {
-        final ZonedDateTime dayStart = day.atStartOfDay(zone);
-        final ZonedDateTime dayEnd = day.atTime(LocalTime.MAX).atZone(zone);
+        final ZonedDateTime dayStart = day.atStartOfDay(ZoneId.systemDefault());
+        final ZonedDateTime dayEnd = day.atTime(LocalTime.MAX).atZone(ZoneId.systemDefault());
         final ZonedDateTime startLocal = local(start);
         final ZonedDateTime endLocal = local(end);
 
@@ -126,6 +122,6 @@ public abstract class WeekScheduleMapper {
     }
 
     private ZonedDateTime local(final OffsetDateTime dateTime) {
-        return dateTime.atZoneSameInstant(zone);
+        return dateTime.atZoneSameInstant(ZoneId.systemDefault());
     }
 }
