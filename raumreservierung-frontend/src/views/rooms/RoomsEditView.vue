@@ -211,6 +211,15 @@
               :loading="uploadFileLoading"
               :disabled="uploadFileLoading"
               :model-value="pictureMetaData"
+              :error-messages="pictureUploadError"
+              :rules="[
+                rules.maxFileSize(
+                  MAX_PICTURE_SIZE_BYTES,
+                  t('views.roomEditView.pictureUpload.maxSizeError', {
+                    maxSize: 5,
+                  })
+                ),
+              ]"
               clearable
               color="accent"
               show-size
@@ -373,6 +382,8 @@ import { EMPTY_ROOM_DATA, mapResponseToRequest } from "@/util/roomTypeUtil.ts";
 import { STATUS_INDICATORS } from "@/constants.ts";
 import { weekScheduleCategories } from "@/constants/WeekScheduleCategory.ts";
 
+const MAX_PICTURE_SIZE_BYTES = 5 * 1024 * 1024;
+
 const isValid = ref<boolean>(false);
 const roomData = ref<RoomRequestDTO>({ ...EMPTY_ROOM_DATA });
 
@@ -392,6 +403,12 @@ const contactPersonObject = ref<FindById200Response | string>();
 type DialogMode = "delete" | "deactivate" | null;
 const dialogMode = ref<DialogMode>(null);
 const showDialog = computed(() => dialogMode.value !== null);
+
+const pictureUploadError = computed(() =>
+  uploadFileError.value
+    ? t("views.roomEditView.pictureUpload.genericError")
+    : undefined
+);
 
 const { t } = useI18n();
 
@@ -456,6 +473,10 @@ const uploadPicture = async (value: File | File[]) => {
   const pictureToUpload = Array.isArray(value) ? value[0] : value;
 
   if (pictureToUpload) {
+    if (pictureToUpload.size > MAX_PICTURE_SIZE_BYTES) {
+      pictureMetaData.value = pictureToUpload;
+      return;
+    }
     await uploadFile({ file: pictureToUpload });
     if (uploadFileError.value) {
       return;

@@ -1,4 +1,5 @@
 type RuleValue = string | number | null | undefined | unknown[];
+type FileRuleValue = File | File[] | null;
 
 export const useRules = () => ({
   required: (msg: string) => (value: RuleValue) => {
@@ -13,4 +14,9 @@ export const useRules = () => ({
 
   maxLength: (max: number, msg: string) => (value: RuleValue) =>
     !value || String(value).length <= max || msg,
+
+  maxFileSize: (maxBytes: number, msg: string) => (value: FileRuleValue) => {
+    const file = Array.isArray(value) ? value[0] : value;
+    return !file || file.size <= maxBytes || msg;
+  },
 });
