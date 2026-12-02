@@ -81,12 +81,6 @@ const NAV_ENTRIES: readonly NavEntry[] = [
     ],
   },
   {
-    kind: "item",
-    textKey: "navigationDrawer.manageRooms",
-    to: { name: ROUTES.ROOMS_LIST },
-    requiredPrivilege: "rooms:write",
-  },
-  {
     kind: "group",
     textKey: "navigationDrawer.equipmentGroup.groupTitle",
     requiredPrivilege: "equipment:write",
