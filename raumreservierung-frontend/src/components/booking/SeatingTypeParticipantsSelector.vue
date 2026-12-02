@@ -11,7 +11,7 @@
     :disabled="getSeatingTypeLoading || loading"
     hide-details
     :suffix="
-      t('components.seatingTypeParticipantsSelector.roomMaxCap', {
+      t('components.seatingTypeParticipantsSelector.maxCapacity', {
         count: infoMaxCapacity,
       })
     "
@@ -23,7 +23,7 @@
           <span class="text-medium-emphasis">{{
             t("common.format.braces", {
               content: t(
-                "components.seatingTypeParticipantsSelector.seatingMaxCap",
+                "components.seatingTypeParticipantsSelector.capacity",
                 {
                   count: item.capacity,
                 }
@@ -45,45 +45,39 @@ import { useGetAllSeatingTypes } from "@/composables/api/useSeatingApi.ts";
 import type { SeatingCapacityRequestDTO } from "@/api/raumreservierung-backend";
 
 const { t } = useI18n();
-const modelValue = defineModel<string>();
-
-const { roomSeatingCapacities = [] } = defineProps<{
-  loading?: boolean;
-  roomSeatingCapacities?: SeatingCapacityRequestDTO[] | undefined;
-  infoMaxCapacity?: number;
-}>();
-
-const capacityBySeatingTypeId = computed(
-  () =>
-    new Map(
-      (roomSeatingCapacities ?? []).map((rsc) => [
-        rsc.seatingTypeId,
-        rsc.capacity,
-      ])
-    )
-);
-
-const filteredSeatingTypes = computed(() =>
-  (allSeatingTypes.value ?? []).filter(
-    (seatingType) =>
-      seatingType.isActive &&
-      seatingType.id &&
-      capacityBySeatingTypeId.value.has(seatingType.id)
-  )
-);
-
-const itemsWithCapacity = computed(() =>
-  filteredSeatingTypes.value.map((seatingType) => ({
-    ...seatingType,
-    title: seatingType.name,
-    capacity: seatingType.id
-      ? capacityBySeatingTypeId.value.get(seatingType.id)
-      : undefined,
-  }))
-);
 
 const { data: allSeatingTypes, isPending: getSeatingTypeLoading } =
   useGetAllSeatingTypes();
+
+const modelValue = defineModel<string>();
+
+const { allowedRoomSeatingCapacities = [] } = defineProps<{
+  loading?: boolean;
+  allowedRoomSeatingCapacities?: SeatingCapacityRequestDTO[] | undefined;
+  infoMaxCapacity?: number;
+}>();
+
+const itemsWithCapacity = computed(() =>
+  (allSeatingTypes.value ?? []).flatMap((seatingType) => {
+    if (!seatingType.isActive && seatingType.id !== modelValue.value) {
+      return [];
+    }
+    const capacity = allowedRoomSeatingCapacities.find(
+      (rsc) => rsc.seatingTypeId === seatingType.id
+    )?.capacity;
+    if (!capacity) {
+      return [];
+    }
+    return [
+      {
+        ...seatingType,
+        title: seatingType.name,
+        capacity,
+        props: { disabled: !seatingType.isActive },
+      },
+    ];
+  })
+);
 </script>
 
 <style scoped></style>
