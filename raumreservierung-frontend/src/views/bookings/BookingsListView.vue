@@ -336,7 +336,7 @@ const headers = computed(
       { title: "Gebucht für", value: "bookedBy", sortable: true },
       { title: "Ausstattung", value: "hasEquipment", align: "center" },
       { title: "Bemerkung", value: "hasNote", align: "center" },
-      ...(canEditBookings
+      ...(canEditBookings.value || isMyBooking.value
         ? [
             {
               title: t("common.action", { count: 2 }),

@@ -66,6 +66,7 @@
       />
       <v-spacer />
       <v-icon-btn
+        v-if="useIsPrivileged('bookings:manage').value"
         v-tooltip:top-start="{
           text: t('generics.calendarEdit', {
             domain: t('domain.booking.header'),
@@ -84,6 +85,7 @@
         "
       />
       <v-icon-btn
+        v-if="useIsPrivileged('bookings:manage').value"
         v-tooltip:top-start="{
           text: t('generics.edit', { domain: t('domain.booking.header') }),
         }"
@@ -124,6 +126,7 @@ import {
 } from "@/composables/useBookingStatus.ts";
 import { ROUTES } from "@/types/Routes.ts";
 import { toDateString, toTimeString } from "@/util/formatter.ts";
+import { useIsPrivileged } from "@/composables/useIsPrivileged.ts";
 
 const router = useRouter();
 
