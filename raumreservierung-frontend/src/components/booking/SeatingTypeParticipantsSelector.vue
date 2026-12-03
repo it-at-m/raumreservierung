@@ -51,18 +51,19 @@ const { data: allSeatingTypes, isPending: getSeatingTypeLoading } =
 
 const modelValue = defineModel<string>();
 
-const { allowedRoomSeatingCapacities = [] } = defineProps<{
+const { availableSeatingCapacities = [], initialSeatingTypeId } = defineProps<{
   loading?: boolean;
-  allowedRoomSeatingCapacities?: SeatingCapacityRequestDTO[] | undefined;
+  availableSeatingCapacities?: SeatingCapacityRequestDTO[] | undefined;
   infoMaxCapacity?: number;
+  initialSeatingTypeId?: string;
 }>();
 
 const itemsWithCapacity = computed(() =>
   (allSeatingTypes.value ?? []).flatMap((seatingType) => {
-    if (!seatingType.isActive && seatingType.id !== modelValue.value) {
+    if (!seatingType.isActive && seatingType.id !== initialSeatingTypeId) {
       return [];
     }
-    const capacity = allowedRoomSeatingCapacities.find(
+    const capacity = availableSeatingCapacities.find(
       (rsc) => rsc.seatingTypeId === seatingType.id
     )?.capacity;
     if (!capacity) {
@@ -73,7 +74,6 @@ const itemsWithCapacity = computed(() =>
         ...seatingType,
         title: seatingType.name,
         capacity,
-        props: { disabled: !seatingType.isActive },
       },
     ];
   })
