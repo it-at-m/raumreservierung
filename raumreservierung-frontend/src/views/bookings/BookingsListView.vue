@@ -44,6 +44,7 @@
             :headers="headers"
             :items="bookingsPage?.content || []"
             :items-length="bookingsPage?.page?.totalElements || 0"
+            :items-per-page-options="[10, 25, 50, 100]"
             :loading="getBookingsLoading"
             @update:options="displayOptions"
             @click:row="handleRowClick"
