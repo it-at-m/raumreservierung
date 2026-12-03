@@ -141,9 +141,12 @@
             >
               <seating-type-selector
                 v-model="bookingData.seatingTypeId"
-                :allowed-ids="currentRoomSeatingTypeIds"
+                :available-seating-capacities="
+                  currentRoom?.roomSeatingCapacities
+                "
                 :info-max-capacity="currentRoomSeatingTypeLimit"
                 :loading="createBookingLoading || updateBookingLoading"
+                :initial-seating-type-id="getBookingData.seatingType?.id"
               />
             </v-col>
             <v-col

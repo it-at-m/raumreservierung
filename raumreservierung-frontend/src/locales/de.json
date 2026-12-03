@@ -100,7 +100,8 @@
       }
     },
     "seatingTypeParticipantsSelector": {
-      "suffix": "Maximale Kapazität {count}"
+      "maxCapacity": "Maximale Kapazität {count}",
+      "capacity": "Kapazität {count}"
     },
     "seatingCapacityEditor": {
       "futureUsage": "Bestuhlung kann nicht gelöscht werden: Verwendung in zukünftiger Buchung."
