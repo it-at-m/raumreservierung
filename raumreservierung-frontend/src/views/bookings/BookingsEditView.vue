@@ -75,6 +75,7 @@
           >
             <v-text-field
               v-model="bookingData.title"
+              class="required"
               :rules="[
                 rules.required(
                   t('common.rules.notEmpty', {
@@ -142,6 +143,7 @@
             >
               <seating-type-selector
                 v-model="bookingData.seatingTypeId"
+                class="required"
                 :allowed-ids="currentRoomSeatingTypeIds"
                 :info-max-capacity="currentRoomSeatingTypeLimit"
                 :loading="createBookingLoading || updateBookingLoading"
@@ -624,4 +626,8 @@ const bookingTypeOptions = Object.values(BookingRequestDTOBookingTypeEnum).map(
 );
 </script>
 
-<style scoped></style>
+<style scoped>
+.required :deep(.v-label)::after {
+  content: "*";
+}
+</style>
