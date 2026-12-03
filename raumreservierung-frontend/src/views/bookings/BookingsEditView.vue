@@ -84,6 +84,7 @@
               ]"
               :label="t('views.bookingEditView.eventTitle')"
               hide-details="auto"
+              required
             />
           </v-col>
           <v-col
@@ -144,6 +145,13 @@
                 :allowed-ids="currentRoomSeatingTypeIds"
                 :info-max-capacity="currentRoomSeatingTypeLimit"
                 :loading="createBookingLoading || updateBookingLoading"
+                :rules="[
+                  rules.required(
+                    t('common.rules.notEmpty', {
+                      field: t('domain.seatingType.header'),
+                    })
+                  ),
+                ]"
               />
             </v-col>
             <v-col
