@@ -57,7 +57,7 @@ public class CsvExportService {
         final OffsetDateTime startDate = OffsetDateTime.of(year, 1, 1, 0, 0, 0, 0, ZoneOffset.UTC);
         final OffsetDateTime endDate = OffsetDateTime.of(year, 12, 31, 23, 59, 59, 999_999_999, ZoneOffset.UTC);
 
-        final AppointmentFilterDTO appFilter = new AppointmentFilterDTO(startDate, endDate, null, null);
+        final AppointmentFilterDTO appFilter = new AppointmentFilterDTO(startDate, endDate, null, null, false);
 
         final CsvMapper mapper = new CsvMapper();
         final CsvSchema schema = mapper.schemaFor(BookingExportDto.class)

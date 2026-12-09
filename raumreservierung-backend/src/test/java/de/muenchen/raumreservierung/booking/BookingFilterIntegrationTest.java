@@ -101,8 +101,8 @@ public class BookingFilterIntegrationTest {
     @Test
     @WithMockJwt(lhmObjectID = "000001", authorities = { Roles.RAUM_ADMIN })
     void getBookings_withFilterForTimeRange_shouldReturnBookingInPeriod() throws Exception {
-        OffsetDateTime start = LocalDate.now().atStartOfDay(ZoneId.of("Europe/Berlin")).toOffsetDateTime();
-        OffsetDateTime end = LocalDate.now().atTime(LocalTime.MAX).atZone(ZoneId.of("Europe/Berlin")).toOffsetDateTime();
+        OffsetDateTime start = LocalDate.now().atStartOfDay(ZoneId.systemDefault()).toOffsetDateTime();
+        OffsetDateTime end = LocalDate.now().atTime(LocalTime.MAX).atZone(ZoneId.systemDefault()).toOffsetDateTime();
 
         String responseJson = mockMvc.perform(get(BOOKINGS_URL)
                 .param("start", start.toString())
@@ -214,8 +214,8 @@ public class BookingFilterIntegrationTest {
     @Test
     @WithMockJwt(lhmObjectID = "000001", authorities = { Roles.RAUM_ADMIN })
     void getBookings_withFilterForTimeAndRoom_shouldReturnOneBooking() throws Exception {
-        OffsetDateTime start = LocalDate.now().atStartOfDay(ZoneId.of("Europe/Berlin")).toOffsetDateTime();
-        OffsetDateTime end = LocalDate.now().atTime(LocalTime.MAX).atZone(ZoneId.of("Europe/Berlin")).toOffsetDateTime();
+        OffsetDateTime start = LocalDate.now().atStartOfDay(ZoneId.systemDefault()).toOffsetDateTime();
+        OffsetDateTime end = LocalDate.now().atTime(LocalTime.MAX).atZone(ZoneId.systemDefault()).toOffsetDateTime();
         UUID roomId = UUID.fromString("770e8400-e29b-41d4-a716-446655440001");
 
         String responseJson = mockMvc.perform(get(BOOKINGS_URL)

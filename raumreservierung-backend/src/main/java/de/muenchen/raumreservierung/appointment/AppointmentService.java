@@ -8,6 +8,7 @@ import de.muenchen.raumreservierung.booking.ScheduleTemplate;
 import de.muenchen.raumreservierung.common.NotFoundException;
 import de.muenchen.raumreservierung.security.Authorities;
 import jakarta.validation.Valid;
+
 import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -15,6 +16,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
+
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import net.fortuna.ical4j.model.Recur;
@@ -29,24 +31,18 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @Slf4j
 @RequiredArgsConstructor
-@SuppressWarnings({ "PMD.CommentDefaultAccessModifier" })
+@SuppressWarnings({"PMD.CommentDefaultAccessModifier"})
 public class AppointmentService {
     private final AppointmentRepository appointmentRepository;
     private final ApplicationEventPublisher publisher;
 
     @PreAuthorize(Authorities.APPOINTMENT_SELF)
     public Page<Appointment> getAppointmentsByPageableAndFilter(final Pageable pageable, @Valid final AppointmentFilterDTO appointmentFilterDTO) {
-        final Specification<Appointment> appointmentSpecification = AppointmentSpecificationBuilder.fromFilter(appointmentFilterDTO);
+        final Specification<Appointment> appointmentSpecification = appointmentFilterDTO.overlapping() ?
+                AppointmentSpecificationBuilder.fromFilterForOverlappingOccupancy(appointmentFilterDTO) :
+                AppointmentSpecificationBuilder.fromFilter(appointmentFilterDTO);
         final Page<Appointment> filteredAppointments = appointmentRepository.findAll(appointmentSpecification, pageable);
         log.debug("Found {} bookings", filteredAppointments.getTotalElements());
-        return filteredAppointments;
-    }
-
-    @PreAuthorize(Authorities.APPOINTMENT_SELF)
-    public Page<Appointment> getAppointmentsByPageableAndFilterOverlappingOccupancy(final Pageable pageable, @Valid final AppointmentFilterDTO appointmentFilterDTO) {
-        final Specification<Appointment> appointmentSpecification = AppointmentSpecificationBuilder.fromFilterForOverlappingOccupancy(appointmentFilterDTO);
-        final Page<Appointment> filteredAppointments = appointmentRepository.findAll(appointmentSpecification, pageable);
-        log.debug("Found {} appointments", filteredAppointments.getTotalElements());
         return filteredAppointments;
     }
 
@@ -118,11 +114,6 @@ public class AppointmentService {
             app.setSchedule(newSchedule);
             return app;
         }).collect(Collectors.toSet());
-    }
-
-    public List<Appointment> findAppointmentsInRange(final OffsetDateTime rangeStart, final OffsetDateTime rangeEnd) {
-        final AppointmentFilterDTO filter = new AppointmentFilterDTO(rangeStart, rangeEnd, null, null);
-        return appointmentRepository.findAll(AppointmentSpecificationBuilder.fromFilter(filter));
     }
 
     public boolean existsFutureAppointmentForRoom(final UUID roomId) {
