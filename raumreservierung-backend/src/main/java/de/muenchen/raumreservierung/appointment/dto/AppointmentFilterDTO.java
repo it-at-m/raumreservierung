@@ -3,7 +3,6 @@ package de.muenchen.raumreservierung.appointment.dto;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import io.swagger.v3.oas.annotations.Parameter;
 import jakarta.validation.constraints.NotNull;
-
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.UUID;
