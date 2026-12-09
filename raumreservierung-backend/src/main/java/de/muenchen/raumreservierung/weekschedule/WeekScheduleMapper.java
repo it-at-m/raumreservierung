@@ -33,15 +33,15 @@ public interface WeekScheduleMapper {
     @Named("occupancyTime")
     default String occupancyTime(final ScheduleTemplate schedule) {
         return String.format("%s - %s",
-                schedule.occupancyStart().format(TIME_FORMAT),
-                schedule.occupancyEnd().format(TIME_FORMAT));
+                schedule.occupancyStart().atZoneSameInstant(ZoneId.systemDefault()).format(TIME_FORMAT),
+                schedule.occupancyEnd().atZoneSameInstant(ZoneId.systemDefault()).format(TIME_FORMAT));
     }
 
     @Named("appointmentTime")
     default String appointmentTime(final ScheduleTemplate schedule) {
         return String.format("(%s - %s)",
-                schedule.appointmentStart().format(TIME_FORMAT),
-                schedule.appointmentEnd().format(TIME_FORMAT));
+                schedule.appointmentStart().atZoneSameInstant(ZoneId.systemDefault()).format(TIME_FORMAT),
+                schedule.appointmentEnd().atZoneSameInstant(ZoneId.systemDefault()).format(TIME_FORMAT));
     }
 
     @Named("prefixType")
