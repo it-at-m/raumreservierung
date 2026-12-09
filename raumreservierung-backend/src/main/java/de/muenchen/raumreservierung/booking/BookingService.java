@@ -128,12 +128,9 @@ public class BookingService {
     public Booking updateBooking(final Booking bookingUpdates, final UUID bookingId) {
         final Booking existingBooking = getEntityOrThrowException(bookingId);
         final BookingStatus oldStatus = existingBooking.getStatus();
+        checkAuthorityOrThrowException(existingBooking, Roles.TERMIN_ORGANISATOR);
         bookingValidationService.validateBookingStatusTransitionOrThrowException(existingBooking, bookingUpdates);
         applyBookingUpdate(existingBooking, bookingUpdates);
-
-        // an update can never change bookedBy and organisationUnit
-        bookingUpdates.setBookedBy(existingBooking.getBookedBy());
-        bookingUpdates.setOrganisationUnit(existingBooking.getOrganisationUnit());
 
         saveAndDetach(existingBooking, bookingUpdates);
         log.debug("Updated booking with id {}", existingBooking.getId());
@@ -174,7 +171,7 @@ public class BookingService {
         }
     }
 
-    public void applyBookingUpdate(
+    private void applyBookingUpdate(
             final Booking existingBooking,
             final Booking bookingUpdates) {
 
@@ -194,8 +191,8 @@ public class BookingService {
             final Booking existingBooking,
             final Booking bookingUpdates) {
 
-        existingBooking.setStatus(BookingStatus.CANCELED);
         bookingUpdates.updateFrom(existingBooking);
+        bookingUpdates.setStatus(BookingStatus.CANCELED);
     }
 
     private void applyUnfeasibleStatus(
@@ -205,11 +202,12 @@ public class BookingService {
         if (!securityContextService.hasAuthority(Roles.RAUM_BUCHUNG)) {
             throw new UnauthorizedActionException(MSG_UNAUTHORIZED_ACTION);
         }
-
-        existingBooking.setStatus(BookingStatus.UNFEASIBLE);
-        existingBooking.setReasonForStatusChange(bookingUpdates.getReasonForStatusChange());
+        final String reason = bookingUpdates.getReasonForStatusChange();
 
         bookingUpdates.updateFrom(existingBooking);
+
+        bookingUpdates.setStatus(BookingStatus.UNFEASIBLE);
+        bookingUpdates.setReasonForStatusChange(reason);
     }
 
     private void handleStandardBookingUpdate(final Booking existingBooking, final Booking bookingUpdates) {
