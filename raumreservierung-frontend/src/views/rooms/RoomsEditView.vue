@@ -387,7 +387,7 @@ import { STATUS_INDICATORS } from "@/constants.ts";
 import { weekScheduleCategories } from "@/constants/WeekScheduleCategory.ts";
 
 const MAX_PICTURE_SIZE_MEGABYTES = 5;
-const MAX_PICTURE_SIZE_BYTES = MAX_PICTURE_SIZE_MEGABYTES * 1024 * 1024;
+const MAX_PICTURE_SIZE_BYTES = MAX_PICTURE_SIZE_MEGABYTES * 1000 * 1000;
 
 const isValid = ref<boolean>(false);
 const roomData = ref<RoomRequestDTO>({ ...EMPTY_ROOM_DATA });
