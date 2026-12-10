@@ -92,11 +92,11 @@ public class BookingValidationService {
     /**
      * Checks if the room was changed from active to an inactive room.
      *
-     * @param bookingUpdates The updated booking data.
      * @param existingBooking The original booking data, can be null.
+     * @param bookingUpdates  The updated booking data.
      * @return true if the room is changed from active to inactive; false otherwise.
      */
-    private boolean roomChangedToInactive(final Booking bookingUpdates, final Booking existingBooking) {
+    private boolean roomChangedToInactive(final Booking existingBooking, final Booking bookingUpdates) {
         final boolean noExistingRoomOrNotSameRoom = existingBooking == null || !Objects.equals(bookingUpdates.getRoom(), existingBooking.getRoom());
         return noExistingRoomOrNotSameRoom && bookingUpdates.getRoom() != null && !bookingUpdates.getRoom().isActive();
     }
@@ -160,7 +160,7 @@ public class BookingValidationService {
      *             exceeded, or if any selected resource is inactive
      */
     public void bookingIsValidOrThrowException(final Booking booking) {
-        bookingIsValidOrThrowException(booking, null);
+        bookingIsValidOrThrowException(null, booking);
     }
 
     /**
@@ -168,13 +168,13 @@ public class BookingValidationService {
      * resources,
      * taking into account an existing booking.
      *
-     * @param bookingUpdates the booking data containing the requested updates
      * @param existingBooking the original booking before updates, or null if new
+     * @param bookingUpdates  the booking data containing the requested updates
      * @throws BadRequestException if the room is inactive, seating type is missing, capacity is
-     *             exceeded, newly added equipment or seating type is inactive
+     *                             exceeded, newly added equipment or seating type is inactive
      */
-    public void bookingIsValidOrThrowException(final Booking bookingUpdates, final Booking existingBooking) {
-        resourcesActiveOrThrowException(bookingUpdates, existingBooking);
+    public void bookingIsValidOrThrowException(final Booking existingBooking, final Booking bookingUpdates) {
+        resourcesActiveOrThrowException(existingBooking, bookingUpdates);
         if (seatingTypeNotAvailableInRoom(bookingUpdates)) {
             throw new BadRequestException(MSG_SEATINGTYPE_NOT_AVAILABLE);
         }
@@ -183,14 +183,14 @@ public class BookingValidationService {
         }
     }
 
-    private void resourcesActiveOrThrowException(final Booking bookingUpdates, final Booking existingBooking) {
-        if (roomChangedToInactive(bookingUpdates, existingBooking)) {
+    private void resourcesActiveOrThrowException(final Booking existingBooking, final Booking bookingUpdates) {
+        if (roomChangedToInactive(existingBooking, bookingUpdates)) {
             throw new BadRequestException(MSG_ROOM_INACTIVE);
         }
-        if (equipmentInactive(bookingUpdates, existingBooking)) {
+        if (equipmentInactive(existingBooking, bookingUpdates)) {
             throw new BadRequestException(MSG_EQUIPMENT_INACTIVE);
         }
-        if (seatingTypeInactive(bookingUpdates, existingBooking)) {
+        if (seatingTypeInactive(existingBooking, bookingUpdates)) {
             throw new BadRequestException(MSG_SEATINGTYPE_INACTIVE);
         }
     }
@@ -199,11 +199,11 @@ public class BookingValidationService {
      * Checks if the update adds any new inactive equipment.
      * (Updating existing inactive equipment from the original booking is allowed.)
      *
-     * @param bookingUpdate the new booking data
      * @param existingBooking the original booking, or null
+     * @param bookingUpdate   the new booking data
      * @return true if newly added equipment is inactive
      */
-    private boolean equipmentInactive(final Booking bookingUpdate, final Booking existingBooking) {
+    private boolean equipmentInactive(final Booking existingBooking, final Booking bookingUpdate) {
         final Set<Equipment> existingEquipment = Optional.ofNullable(existingBooking)
                 .map(Booking::getEquipment)
                 .orElse(Collections.emptySet());
@@ -217,11 +217,11 @@ public class BookingValidationService {
      * Checks if the seating type is changed to a different, inactive one.
      * (Keeping the existing inactive seating type from the original booking is allowed.)
      *
-     * @param bookingUpdate the new booking data
      * @param existingBooking the original booking, or null
+     * @param bookingUpdate   the new booking data
      * @return true if the seating type is modified and the new one is inactive
      */
-    private boolean seatingTypeInactive(final Booking bookingUpdate, final Booking existingBooking) {
+    private boolean seatingTypeInactive(final Booking existingBooking, final Booking bookingUpdate) {
         final Optional<SeatingType> existingSeatingType = Optional.ofNullable(existingBooking).map(Booking::getSeatingType);
 
         final Optional<SeatingType> seatingTypeUpdate = Optional.ofNullable(bookingUpdate.getSeatingType());

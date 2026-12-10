@@ -293,7 +293,7 @@ public class BookingValidationServiceTest {
         setup.accept(baseBooking, baseBookingExisting);
 
         if (expectedErrorMsg == null) {
-            assertDoesNotThrow(() -> bookingValidationService.bookingIsValidOrThrowException(baseBooking, baseBookingExisting));
+            assertDoesNotThrow(() -> bookingValidationService.bookingIsValidOrThrowException(baseBookingExisting, baseBooking));
         } else {
             BadRequestException exception = assertThrows(BadRequestException.class,
                     () -> bookingValidationService.bookingIsValidOrThrowException(baseBooking));
@@ -341,7 +341,7 @@ public class BookingValidationServiceTest {
         setup.accept(baseBooking, baseBookingExisting);
 
         if (expectedErrorMsg == null) {
-            assertDoesNotThrow(() -> bookingValidationService.bookingIsValidOrThrowException(baseBooking, baseBookingExisting));
+            assertDoesNotThrow(() -> bookingValidationService.bookingIsValidOrThrowException(baseBookingExisting, baseBooking));
         } else {
             BadRequestException exception = assertThrows(BadRequestException.class,
                     () -> bookingValidationService.bookingIsValidOrThrowException(baseBooking));
@@ -389,7 +389,7 @@ public class BookingValidationServiceTest {
         setup.accept(baseBooking, baseBookingExisting);
 
         if (expectedErrorMsg == null) {
-            assertDoesNotThrow(() -> bookingValidationService.bookingIsValidOrThrowException(baseBooking, baseBookingExisting));
+            assertDoesNotThrow(() -> bookingValidationService.bookingIsValidOrThrowException(baseBookingExisting, baseBooking));
         } else {
             BadRequestException exception = assertThrows(BadRequestException.class,
                     () -> bookingValidationService.bookingIsValidOrThrowException(baseBooking));
