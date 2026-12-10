@@ -19,6 +19,17 @@ const messages = {
   },
 };
 
+const numberFormats = {
+  de: {
+    megabytes: {
+      style: "unit",
+      unit: "megabyte",
+      unitDisplay: "short",
+      maximumFractionDigits: 1,
+    },
+  },
+} as const;
+
 const datetimeFormats = {
   de: {
     // TT.MM.JJJJ
@@ -58,6 +69,7 @@ export default createI18n<[MessageSchema], Locales, false>({
   fallbackLocale: "de",
   messages,
   datetimeFormats,
+  numberFormats,
   modifiers: {
     trim: (str) => (typeof str === "string" ? str.trim() : str),
   },
