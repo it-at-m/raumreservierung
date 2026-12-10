@@ -61,10 +61,11 @@ const filteredRooms = computed(() => {
     }
 
     if (isMultipleProp.value && Array.isArray(modelValue.value)) {
-      return room.id
-        ? modelValue.value.includes(room.id) ||
-            initialRoomIds.value.includes(room.id)
-        : false;
+      return (
+        !!room.id &&
+        (modelValue.value.includes(room.id) ||
+          initialRoomIds.value.includes(room.id))
+      );
     }
 
     return room.id === modelValue.value;
