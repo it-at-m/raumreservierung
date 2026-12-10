@@ -119,7 +119,9 @@
             <template #[`item.actions`]="{ item }">
               <rr-button-group>
                 <action-button
-                  :disabled="!isBookingEditable(item)"
+                  :disabled="
+                    !isBookingEditable(item) || isLeseberechtigtAndAllBookings
+                  "
                   type="edit"
                   @click="
                     router.push({
@@ -131,7 +133,9 @@
                   "
                 />
                 <action-button
-                  :disabled="!isBookingEditable(item)"
+                  :disabled="
+                    !isBookingEditable(item) || isLeseberechtigtAndAllBookings
+                  "
                   :icon="mdiCalendarEditOutline"
                   @click="
                     router.push({
@@ -187,9 +191,11 @@ import { ROUTES } from "@/types/Routes.ts";
 import { dateEquals, toEndofDay, toStartOfDay } from "@/util/timeUtil.ts";
 import ExportWeekScheduleCard from "@/components/booking/ExportWeekScheduleCard.vue";
 import RrDialogButton from "@/components/common/buttons/rrDialogButton.vue";
+import { useUserStore } from "@/stores/user.ts";
 
 const route = useRoute();
 const router = useRouter();
+const userStore = useUserStore();
 
 const { getStatusGroupKey, expandStatus, statusGroups } =
   useBookingStatusConfig();
@@ -198,6 +204,14 @@ const isBookingEditable = useIsBookingEditable();
 const { t } = useI18n();
 
 const isMyBooking = computed(() => route.name === ROUTES.MY_BOOKINGS_LIST);
+
+//Hot Fix until DIRRNEU-268---------------------------------------------------------------------------------------------
+const isAllBookings = computed(() => route.name === ROUTES.BOOKINGS_LIST);
+const isLeseberechtigtAndAllBookings = computed(
+  () =>
+    isAllBookings.value && userStore.user.user_roles?.includes("leseberechtigt")
+);
+//----------------------------------------------------------------------------------------------------------------------
 
 const canEditBookings = useIsPrivileged("bookings:manage");
 
