@@ -116,9 +116,9 @@
         <div class="masonry-item w-100 d-inline-block mb-4">
           <details-card
             :title="
-              isSamePerson
+              getBookingData?.bookedFor?.id === getBookingData?.bookedBy?.id
                 ? t('views.bookingDetailsView.bookedForBy')
-                : t('views.bookingDetailsView.bookedFor')
+                : t('domain.booking.bookedFor')
             "
             :icon="mdiAccountOutline"
             :loading="getBookingLoading"
@@ -126,7 +126,7 @@
             <contact-info
               :name="
                 t('common.format.fullNameWithTitle', {
-                  titlePrefix: t(
+                  title: t(
                     `views.roomDetailsView.titlePrefix.${(getBookingData?.bookedFor?.title ?? ExternalPersonResponseDtoTitleEnum.NONE).toLowerCase()}`
                   ),
                   firstName: getBookingData?.bookedFor?.firstName,
@@ -138,11 +138,15 @@
               :organisation="bookedForOrganisation"
             />
           </details-card>
+        </div>
+        <div class="masonry-item w-100 d-inline-block mb-4">
           <details-card
-            v-if="!isSamePerson"
+            v-if="
+              getBookingData?.bookedFor?.id !== getBookingData?.bookedBy?.id &&
+              !getBookingLoading
+            "
             :title="t('views.bookingDetailsView.bookedBy')"
             :icon="mdiAccountOutline"
-            :loading="getBookingLoading"
           >
             <contact-info
               :name="
@@ -385,12 +389,6 @@ const isCanceledOrUnfeasible = computed(() => {
     !!status &&
     (status.currentStatus === BookingStatusDTOCurrentStatusEnum.CANCELED ||
       status.currentStatus === BookingStatusDTOCurrentStatusEnum.UNFEASIBLE)
-  );
-});
-
-const isSamePerson = computed(() => {
-  return (
-    getBookingData.value?.bookedFor?.id === getBookingData.value?.bookedBy?.id
   );
 });
 

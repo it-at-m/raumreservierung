@@ -128,7 +128,7 @@
       "subtitle": "Datum und Uhrzeit"
     },
     "filterPanel": {
-      "bookedFor": "@:views.bookingDetailsView.bookedFor"
+      "bookedFor": "@:domain.booking.bookedFor"
     },
     "rrBookingCalendar": {
       "toBooking": "Zum Termin"
@@ -160,7 +160,6 @@
       "header": "Buchungsdetails",
       "chosenSeatingType": "Gewählte Bestuhlung",
       "bookedBy": "Gebucht von",
-      "bookedFor": "Gebucht für",
       "bookedForBy": "Gebucht für/von",
       "seriesDate": "Serientermin",
       "notes": "Notizen",
@@ -280,7 +279,8 @@
         "default": "Standard",
         "free": "Frei",
         "service": "Service"
-      }
+      },
+      "bookedFor": "Gebucht für"
     },
     "scheduleTemplate": {
       "date": "Datum",
