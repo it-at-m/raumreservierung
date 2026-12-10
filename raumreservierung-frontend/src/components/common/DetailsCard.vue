@@ -43,7 +43,7 @@ defineProps<{
   title: string;
   subtitle?: string;
   icon: string;
-  loading: boolean;
+  loading?: boolean;
 }>();
 
 const slots = defineSlots<{
