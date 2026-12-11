@@ -127,7 +127,7 @@
 import type { ScheduleTemplate } from "@/api/raumreservierung-backend";
 
 import { mdiClockOutline } from "@mdi/js";
-import { computed, ref } from "vue";
+import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 
 import DateTimeTextField from "@/components/common/date/DateTimeTextField.vue";
@@ -166,18 +166,19 @@ const wholeDay = computed<boolean>(
     occupancyStart.value.getHours() <= 7
 );
 
-const appointmentDiffersForced = ref(false);
-
 const appointmentDiffers = computed(
   () =>
-    appointmentDiffersForced.value || hasDifferingAppointment(modelValue.value)
+    !!modelValue.value.appointmentStart &&
+    !!modelValue.value.appointmentEnd &&
+    (!dateTimeEquals(
+      modelValue.value.appointmentStart,
+      modelValue.value.occupancyStart
+    ) ||
+      !dateTimeEquals(
+        modelValue.value.appointmentEnd,
+        modelValue.value.occupancyEnd
+      ))
 );
-
-const hasDifferingAppointment = (template: ScheduleTemplate): boolean =>
-  !!template.appointmentStart &&
-  !!template.appointmentEnd &&
-  (!dateTimeEquals(template.appointmentStart, template.occupancyStart) ||
-    !dateTimeEquals(template.appointmentEnd, template.occupancyEnd));
 
 const occupancyStart = computed({
   get: () => modelValue.value.occupancyStart,
@@ -299,12 +300,13 @@ const onWholeDayToggle = (isWholeDay: boolean | null) => {
 };
 
 const onAppointmentDiffers = (apptDiffers: boolean | null) => {
-  appointmentDiffersForced.value = !!apptDiffers;
-
   modelValue.value = {
     ...modelValue.value,
     appointmentStart: apptDiffers
-      ? (occupancyStart.value ?? new Date())
+      ? occupancyStart.value
+        ? // add 1 millisecond so appointment start differs from occupancy start keeping the checkbox checked
+          new Date(occupancyStart.value.getTime() + 1)
+        : new Date()
       : undefined,
     appointmentEnd: apptDiffers
       ? (occupancyEnd.value ?? new Date())
