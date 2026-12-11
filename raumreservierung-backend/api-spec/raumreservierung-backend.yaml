@@ -1854,6 +1854,7 @@ components:
       required:
       - bookedBy
       - bookedFor
+      - bookingType
       - id
       - status
       - title
@@ -1883,6 +1884,12 @@ components:
           oneOf:
           - $ref: "#/components/schemas/ExternalPersonResponseDto"
           - $ref: "#/components/schemas/InternalPersonResponseDto"
+        bookingType:
+          type: string
+          enum:
+          - FREE
+          - SERVICE
+          - DEFAULT
         roomId:
           type: string
           format: uuid
