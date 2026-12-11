@@ -24,6 +24,10 @@ public final class AppointmentSpecificationBuilder {
                 AppointmentSpecifications.filterForOccupancyEndOnOrBefore(appointmentFilterDTO.endDate()));
     }
 
+    public static <T extends Appointment> Specification<T> fromFilterForOverlappingOccupancy(final AppointmentFilterDTO appointmentFilterDTO) {
+        return fromFilterWithStatusForOverlappingOccupancy(appointmentFilterDTO, null);
+    }
+
     public static <T extends Appointment> Specification<T> fromFilterWithStatusForOverlappingOccupancy(final AppointmentFilterDTO appointmentFilterDTO, final BookingStatus status) {
         return Specification.allOf(
                 commonSpecifications(appointmentFilterDTO, status),
@@ -48,8 +52,6 @@ public final class AppointmentSpecificationBuilder {
         specificationList.add(AppointmentSpecifications.filterForRoomId(roomId));
         return Specification.allOf(specificationList);
     }
-
-
 
     public static <T extends Appointment> Specification<T> filterForFutureRoomUsage(final UUID roomId) {
         return Specification.allOf(

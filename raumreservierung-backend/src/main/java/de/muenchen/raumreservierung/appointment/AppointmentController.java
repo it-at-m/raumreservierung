@@ -47,8 +47,10 @@ public class AppointmentController {
             explode = Explode.FALSE,
             array = @ArraySchema(schema = @Schema(implementation = UUID.class))
     )
-    public Page<AppointmentDetailsResponseDTO> getAppointmentsByPageableAndFilter(@ParameterObject final Pageable pageable,
-            @Valid @ParameterObject final AppointmentFilterDTO appointmentFilterDTO) {
+    public Page<AppointmentDetailsResponseDTO> getAppointmentsByPageableAndFilter(
+            @ParameterObject final Pageable pageable,
+            @Valid @ParameterObject final AppointmentFilterDTO appointmentFilterDTO)
+    {
         final Page<Appointment> appointmentPage = appointmentService.getAppointmentsByPageableAndFilter(pageable, appointmentFilterDTO);
         return appointmentPage.map(appointmentMapper::toDetailsDto);
     }
