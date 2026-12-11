@@ -8,15 +8,14 @@ import static de.muenchen.raumreservierung.common.ExceptionMessageConstants.MSG_
 import static de.muenchen.raumreservierung.common.ExceptionMessageConstants.MSG_STATUS_CHANGE_NOT_POSSIBLE;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.when;
 
 import de.muenchen.raumreservierung.appointment.AppointmentService;
 import de.muenchen.raumreservierung.common.BadRequestException;
+import de.muenchen.raumreservierung.common.UnauthorizedActionException;
 import de.muenchen.raumreservierung.configuration.security.SecurityConfiguration;
 import de.muenchen.raumreservierung.equipment.Equipment;
 import de.muenchen.raumreservierung.notification.StatusNotificationMailService;
@@ -421,18 +420,23 @@ public class BookingValidationServiceTest {
 
     @Test
     @WithMockJwt(lhmObjectID = "987654", authorities = { Roles.RAUM_ADMIN })
-    void validateBookingAccess_ShouldReturnTrue_WhenAdmin() {
+    void checkAuthorityOrOwnershipOrThrowException_ShouldNotThrow_WhenUserHasRequiredRole() {
         Booking booking = new Booking();
         InternalPerson person = new InternalPerson();
         person.setOrganisationId("12345");
         booking.setBookedBy(person);
 
-        assertTrue(bookingValidationService.validateBookingAuthority(booking, Roles.TERMIN_ORGANISATOR));
+        assertDoesNotThrow(() ->
+                bookingValidationService.checkAuthorityOrOwnershipOrThrowException(
+                        booking,
+                        Roles.TERMIN_ORGANISATOR
+                )
+        );
     }
 
     @Test
     @WithMockJwt(lhmObjectID = "000001", authorities = { Roles.ANWENDER })
-    void validateBookingAccess_ShouldReturnTrue_WhenOIDMatches() {
+    void checkAuthorityOrOwnershipOrThrowException_ShouldNotThrow_WhenCurrentUserIsOwner() {
         Booking booking = new Booking();
         InternalPerson person = new InternalPerson();
         person.setOrganisationId("000001");
@@ -442,12 +446,17 @@ public class BookingValidationServiceTest {
         when(personService.getInternalPersonByOrganisationIDOrThrowException(securityContextService.getCurrentOID()))
                 .thenReturn(person);
 
-        assertTrue(bookingValidationService.validateBookingAuthority(booking, Roles.RAUM_BUCHUNG));
+        assertDoesNotThrow(() ->
+                bookingValidationService.checkAuthorityOrOwnershipOrThrowException(
+                        booking,
+                        Roles.RAUM_BUCHUNG
+                )
+        );
     }
 
     @Test
     @WithMockJwt(lhmObjectID = "012345", authorities = { Roles.ANWENDER })
-    void validateBookingAuthority_ShouldReturnFalse_WhenOIDMismatchesAndNotAdmin() {
+    void checkOwnershipOrThrowException_ShouldThrow_WhenNotOwnerAndNotRequiredRole() {
         Booking booking = new Booking();
         InternalPerson owner = new InternalPerson();
         owner.setOrganisationId("987654");
@@ -462,16 +471,13 @@ public class BookingValidationServiceTest {
         when(personService.getInternalPersonByOrganisationIDOrThrowException(securityContextService.getCurrentOID()))
                 .thenReturn(currentUser);
 
-        assertFalse(bookingValidationService.validateBookingAuthority(booking, Roles.RAUM_ADMIN));
-    }
-
-    @Test
-    @WithMockJwt(lhmObjectID = "000001", authorities = { Roles.ANWENDER })
-    void hasBookingAccess_ShouldThrow_WhenBookingHasNoOwner() {
-        Booking booking = new Booking();
-        booking.setBookedBy(null);
-
-        assertThrows(NullPointerException.class, () -> bookingValidationService.validateBookingAuthority(booking, Roles.RAUM_ADMIN));
+        assertThrows(
+                UnauthorizedActionException.class,
+                () -> bookingValidationService.checkAuthorityOrOwnershipOrThrowException(
+                        booking,
+                        Roles.RAUM_ADMIN
+                )
+        );
     }
 
     @Test

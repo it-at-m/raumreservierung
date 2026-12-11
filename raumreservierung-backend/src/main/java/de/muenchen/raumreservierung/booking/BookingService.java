@@ -1,7 +1,6 @@
 package de.muenchen.raumreservierung.booking;
 
 import static de.muenchen.raumreservierung.common.ExceptionMessageConstants.MSG_NOT_FOUND;
-import static de.muenchen.raumreservierung.common.ExceptionMessageConstants.MSG_UNAUTHORIZED_ACTION;
 
 import de.muenchen.raumreservierung.appointment.Appointment;
 import de.muenchen.raumreservierung.appointment.AppointmentService;
@@ -42,7 +41,7 @@ import org.springframework.transaction.event.TransactionalEventListener;
 @Service
 @Slf4j
 @RequiredArgsConstructor
-@SuppressWarnings({"PMD.CommentDefaultAccessModifier", "PMD.CouplingBetweenObjects", "PMD.GodClass"})
+@SuppressWarnings({"PMD.CommentDefaultAccessModifier", "PMD.CouplingBetweenObjects"})
 public class BookingService {
     private final BookingRepository bookingRepository;
     private final EntityManager entityManager;
@@ -55,7 +54,7 @@ public class BookingService {
     @PreAuthorize(Authorities.BOOKING_SELF)
     public Booking getById(final UUID bookingId) {
         final Booking booking = getSanitizedBooking(bookingId);
-        checkAuthorityOrThrowException(booking, Roles.LESEBERECHTIGT);
+        bookingValidationService.checkAuthorityOrOwnershipOrThrowException(booking, Roles.LESEBERECHTIGT);
 
         return booking;
     }
@@ -128,7 +127,6 @@ public class BookingService {
     public Booking updateBooking(final Booking bookingUpdates, final UUID bookingId) {
         final Booking existingBooking = getEntityOrThrowException(bookingId);
         final BookingStatus oldStatus = existingBooking.getStatus();
-        checkAuthorityOrThrowException(existingBooking, Roles.TERMIN_ORGANISATOR);
         bookingValidationService.validateBookingStatusTransitionOrThrowException(existingBooking, bookingUpdates);
         applyBookingUpdate(existingBooking, bookingUpdates);
 
@@ -141,7 +139,7 @@ public class BookingService {
     @PreAuthorize(Authorities.BOOKING_SELF)
     public void deleteBooking(final UUID bookingId) {
         final Booking existingBooking = getEntityOrThrowException(bookingId);
-        checkAuthorityOrThrowException(existingBooking, Roles.TERMIN_ORGANISATOR);
+        bookingValidationService.checkAuthorityOrOwnershipOrThrowException(existingBooking, Roles.TERMIN_ORGANISATOR);
         log.debug("Deleted booking with id {}", bookingId);
         bookingRepository.deleteById(bookingId);
     }
@@ -165,12 +163,6 @@ public class BookingService {
         }
     }
 
-    private void checkAuthorityOrThrowException(final Booking booking, final String role) {
-        if (!bookingValidationService.validateBookingAuthority(booking, role)) {
-            throw new UnauthorizedActionException(MSG_UNAUTHORIZED_ACTION);
-        }
-    }
-
     private void applyBookingUpdate(
             final Booking existingBooking,
             final Booking bookingUpdates) {
@@ -191,6 +183,8 @@ public class BookingService {
             final Booking existingBooking,
             final Booking bookingUpdates) {
 
+        bookingValidationService.checkOwnershipOrThrowException(existingBooking);
+
         bookingUpdates.updateFrom(existingBooking);
         bookingUpdates.setStatus(BookingStatus.CANCELED);
     }
@@ -199,9 +193,8 @@ public class BookingService {
             final Booking existingBooking,
             final Booking bookingUpdates) {
 
-        if (!securityContextService.hasAuthority(Roles.RAUM_BUCHUNG)) {
-            throw new UnauthorizedActionException(MSG_UNAUTHORIZED_ACTION);
-        }
+        bookingValidationService.checkAuthorityOrThrowException(Roles.RAUM_BUCHUNG);
+
         final String reason = bookingUpdates.getReasonForStatusChange();
 
         bookingUpdates.updateFrom(existingBooking);
@@ -226,7 +219,7 @@ public class BookingService {
      */
     private void validateAndAuthorizeUpdate(final Booking existingBooking, final Booking bookingUpdates) {
         bookingValidationService.bookingIsValidOrThrowException(existingBooking, bookingUpdates);
-        bookingValidationService.checkAuthorityOrThrowException(existingBooking, Roles.TERMIN_ORGANISATOR);
+        bookingValidationService.checkAuthorityOrOwnershipOrThrowException(existingBooking, Roles.TERMIN_ORGANISATOR);
     }
 
     /**

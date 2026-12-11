@@ -190,6 +190,7 @@ public class BookingServiceIntegrationTest {
         existingBooking = new Booking();
         existingBooking.setTitle("TEST_BOOKING");
         existingBooking.setBookedBy(internalPerson);
+        existingBooking.setBookedFor(internalPerson);
         existingBooking.setStatus(BookingStatus.ROOM_APPROVED);
         existingBooking.setBookingType(BookingType.DEFAULT);
         existingBooking.setSchedule(baseSchedule);
@@ -340,7 +341,7 @@ public class BookingServiceIntegrationTest {
     }
 
     @Test
-    @WithMockJwt(lhmObjectID = "000002", authorities = { Roles.RAUM_ADMIN })
+    @WithMockJwt(lhmObjectID = "000001", authorities = { Roles.ANWENDER })
     void updateBooking_shouldBeValid_WhenStatusChangedToCANCELEDAndAdditionalChanges() {
         Booking bookingUpdate = new Booking();
         bookingUpdate.updateFrom(existingBooking);

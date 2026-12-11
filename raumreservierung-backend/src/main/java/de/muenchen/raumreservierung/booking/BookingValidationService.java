@@ -118,19 +118,20 @@ public class BookingValidationService {
                 && !securityContextService.hasAuthority(Roles.TERMIN_ORGANISATOR);
     }
 
-    /**
-     * Validates if the current user has the authority to access or modify a booking.
-     *
-     * @param booking The booking entity to validate access against.
-     * @param role The specific security role that grants overriding access.
-     * @return true if the user is authorized; false otherwise.
-     */
-    public boolean validateBookingAuthority(final Booking booking, final String role) {
-        return securityContextService.hasAuthority(role) || isOwner(booking);
+    public void checkAuthorityOrOwnershipOrThrowException(final Booking booking, final String role) {
+        if (!(securityContextService.hasAuthority(role) || isOwner(booking))) {
+            throw new UnauthorizedActionException(MSG_UNAUTHORIZED_ACTION);
+        }
     }
 
-    public void checkAuthorityOrThrowException(final Booking booking, final String role) {
-        if (!validateBookingAuthority(booking, role)) {
+    public void checkOwnershipOrThrowException(final Booking booking) {
+        if (!isOwner(booking)) {
+            throw new UnauthorizedActionException(MSG_UNAUTHORIZED_ACTION);
+        }
+    }
+
+    public void checkAuthorityOrThrowException(final String role) {
+        if (!securityContextService.hasAuthority(role)) {
             throw new UnauthorizedActionException(MSG_UNAUTHORIZED_ACTION);
         }
     }
