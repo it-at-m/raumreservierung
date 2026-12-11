@@ -12,6 +12,7 @@
     :loading="personPageLoading"
     item-value="id"
     hide-no-data
+    hide-details="auto"
     no-filter
     :return-object="!!type"
     :disabled="hasOppositeTypeSelected"

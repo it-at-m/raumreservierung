@@ -205,7 +205,7 @@
                 <v-row>
                   <v-col
                     cols="12"
-                    :md="canAddExternalBookedFor ? 6 : 12"
+                    md
                   >
                     <person-select
                       v-model="bookedFor"
@@ -215,7 +215,7 @@
                   <v-col
                     v-if="canAddExternalBookedFor"
                     cols="12"
-                    md="6"
+                    md
                   >
                     <person-select
                       v-model="bookedFor"
