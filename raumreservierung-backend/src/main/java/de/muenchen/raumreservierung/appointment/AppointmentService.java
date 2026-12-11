@@ -10,6 +10,8 @@ import de.muenchen.raumreservierung.security.Authorities;
 import jakarta.validation.Valid;
 import java.time.Duration;
 import java.time.OffsetDateTime;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
@@ -89,16 +91,17 @@ public class AppointmentService {
         final Duration offsetAppointmentEnd = Duration.between(base.appointmentStart(), base.appointmentEnd());
 
         final String rrule = parse(booking.getRecurringRule());
-        final Recur<OffsetDateTime> recur = new Recur<>(rrule);
+        final Recur<ZonedDateTime> recur = new Recur<>(rrule);
 
-        final OffsetDateTime seed = base.appointmentStart();
-        final OffsetDateTime limit = recur.getUntil() != null
+        final ZonedDateTime seed = base.appointmentStart().atZoneSameInstant(ZoneId.systemDefault());
+        final ZonedDateTime limit = recur.getUntil() != null
                 ? recur.getUntil()
                 : seed.plusYears(1);
 
-        final List<OffsetDateTime> dates = recur.getDates(seed, seed, limit);
+        final List<ZonedDateTime> dates = recur.getDates(seed, seed, limit);
 
-        return dates.stream().map(date -> {
+        return dates.stream().map(zoned -> {
+            final OffsetDateTime date = zoned.toOffsetDateTime();
             final ScheduleTemplate newSchedule = new ScheduleTemplate(
                     date.plus(offsetOccupancyStart),
                     date.plus(offsetOccupancyEnd),
@@ -110,11 +113,6 @@ public class AppointmentService {
             app.setSchedule(newSchedule);
             return app;
         }).collect(Collectors.toSet());
-    }
-
-    public List<Appointment> findAppointmentsInRange(final OffsetDateTime rangeStart, final OffsetDateTime rangeEnd) {
-        final AppointmentFilterDTO filter = new AppointmentFilterDTO(rangeStart, rangeEnd, null, null);
-        return appointmentRepository.findAll(AppointmentSpecificationBuilder.fromFilter(filter));
     }
 
     public boolean existsFutureAppointmentForRoom(final UUID roomId) {
