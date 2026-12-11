@@ -175,7 +175,7 @@ services:
     <<: *security_settings
 
   mailpit:
-    image: axllent/mailpit:v1.29.7@sha256:757f22b56c1da03570afdb3d259effe5091018008a81bbedc8158cee7e16fdbc
+    image: axllent/mailpit:v1.35.0@sha256:e8e223dffcee725fc0e54371980e4c640a8994bcc38426a381f71988ef0749ec
     environment:
       - MP_DISABLE_VERSION_CHECK=True
     ports:
