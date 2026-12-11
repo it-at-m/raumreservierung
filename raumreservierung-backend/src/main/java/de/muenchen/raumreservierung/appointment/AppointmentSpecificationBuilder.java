@@ -21,8 +21,7 @@ public final class AppointmentSpecificationBuilder {
         return Specification.allOf(
                 commonSpecifications(appointmentFilterDTO, status),
                 AppointmentSpecifications.filterForOccupancyStartOnOrAfter(appointmentFilterDTO.startDate()),
-                AppointmentSpecifications.filterForOccupancyEndOnOrBefore(appointmentFilterDTO.endDate())
-        );
+                AppointmentSpecifications.filterForOccupancyEndOnOrBefore(appointmentFilterDTO.endDate()));
     }
 
     public static <T extends Appointment> Specification<T> fromFilterForOverlappingOccupancy(final AppointmentFilterDTO appointmentFilterDTO) {
@@ -37,23 +36,21 @@ public final class AppointmentSpecificationBuilder {
         );
     }
 
-    public static <T extends Appointment> Specification<T> forFutureSeatingTypeUsage(final UUID seatingTypeId, final UUID roomId) {
-        final List<Specification<T>> specificationList = new ArrayList<>();
-
-        specificationList.add(AppointmentSpecifications.filterForSeatingTypeId(seatingTypeId));
-        specificationList.add(AppointmentSpecifications.filterForOccupancyEndAfter(OffsetDateTime.now()));
-        specificationList.add(AppointmentSpecifications.filterExcludingStatus(BookingStatus.CANCELED, BookingStatus.UNFEASIBLE, BookingStatus.NEW));
-        specificationList.add(AppointmentSpecifications.filterForRoomId(roomId));
-
-        return Specification.allOf(specificationList);
-    }
-
     private static <T extends Appointment> Specification<T> commonSpecifications(final AppointmentFilterDTO filter, final BookingStatus status) {
         return Specification.allOf(
                 AppointmentSpecifications.filterForBookingId(filter.bookingId()),
                 AppointmentSpecifications.filterForRoomIds(filter.roomIds()),
                 AppointmentSpecifications.filterForStatus(status)
         );
+    }
+
+    public static <T extends Appointment> Specification<T> forFutureSeatingTypeUsage(final UUID seatingTypeId, final UUID roomId) {
+        final List<Specification<T>> specificationList = new ArrayList<>();
+        specificationList.add(AppointmentSpecifications.filterForSeatingTypeId(seatingTypeId));
+        specificationList.add(AppointmentSpecifications.filterForOccupancyEndAfter(OffsetDateTime.now()));
+        specificationList.add(AppointmentSpecifications.filterExcludingStatus(BookingStatus.CANCELED, BookingStatus.UNFEASIBLE, BookingStatus.NEW));
+        specificationList.add(AppointmentSpecifications.filterForRoomId(roomId));
+        return Specification.allOf(specificationList);
     }
 
     public static <T extends Appointment> Specification<T> filterForFutureRoomUsage(final UUID roomId) {
