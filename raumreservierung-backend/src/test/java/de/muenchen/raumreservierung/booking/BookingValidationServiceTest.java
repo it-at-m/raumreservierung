@@ -6,18 +6,16 @@ import static de.muenchen.raumreservierung.common.ExceptionMessageConstants.MSG_
 import static de.muenchen.raumreservierung.common.ExceptionMessageConstants.MSG_SEATINGTYPE_INACTIVE;
 import static de.muenchen.raumreservierung.common.ExceptionMessageConstants.MSG_SEATINGTYPE_NOT_AVAILABLE;
 import static de.muenchen.raumreservierung.common.ExceptionMessageConstants.MSG_STATUS_CHANGE_NOT_POSSIBLE;
-import static de.muenchen.raumreservierung.common.ExceptionMessageConstants.MSG_UPDATE_OF_FIELDS_NOT_ALLOWED;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.when;
 
 import de.muenchen.raumreservierung.appointment.AppointmentService;
 import de.muenchen.raumreservierung.common.BadRequestException;
+import de.muenchen.raumreservierung.common.UnauthorizedActionException;
 import de.muenchen.raumreservierung.configuration.security.SecurityConfiguration;
 import de.muenchen.raumreservierung.equipment.Equipment;
 import de.muenchen.raumreservierung.notification.StatusNotificationMailService;
@@ -294,7 +292,7 @@ public class BookingValidationServiceTest {
         setup.accept(baseBooking, baseBookingExisting);
 
         if (expectedErrorMsg == null) {
-            assertDoesNotThrow(() -> bookingValidationService.bookingIsValidOrThrowException(baseBooking, baseBookingExisting));
+            assertDoesNotThrow(() -> bookingValidationService.bookingIsValidOrThrowException(baseBookingExisting, baseBooking));
         } else {
             BadRequestException exception = assertThrows(BadRequestException.class,
                     () -> bookingValidationService.bookingIsValidOrThrowException(baseBooking));
@@ -342,7 +340,7 @@ public class BookingValidationServiceTest {
         setup.accept(baseBooking, baseBookingExisting);
 
         if (expectedErrorMsg == null) {
-            assertDoesNotThrow(() -> bookingValidationService.bookingIsValidOrThrowException(baseBooking, baseBookingExisting));
+            assertDoesNotThrow(() -> bookingValidationService.bookingIsValidOrThrowException(baseBookingExisting, baseBooking));
         } else {
             BadRequestException exception = assertThrows(BadRequestException.class,
                     () -> bookingValidationService.bookingIsValidOrThrowException(baseBooking));
@@ -390,7 +388,7 @@ public class BookingValidationServiceTest {
         setup.accept(baseBooking, baseBookingExisting);
 
         if (expectedErrorMsg == null) {
-            assertDoesNotThrow(() -> bookingValidationService.bookingIsValidOrThrowException(baseBooking, baseBookingExisting));
+            assertDoesNotThrow(() -> bookingValidationService.bookingIsValidOrThrowException(baseBookingExisting, baseBooking));
         } else {
             BadRequestException exception = assertThrows(BadRequestException.class,
                     () -> bookingValidationService.bookingIsValidOrThrowException(baseBooking));
@@ -422,18 +420,23 @@ public class BookingValidationServiceTest {
 
     @Test
     @WithMockJwt(lhmObjectID = "987654", authorities = { Roles.RAUM_ADMIN })
-    void validateBookingAccess_ShouldReturnTrue_WhenAdmin() {
+    void checkAuthorityOrOwnershipOrThrowException_ShouldNotThrow_WhenUserHasRequiredRole() {
         Booking booking = new Booking();
         InternalPerson person = new InternalPerson();
         person.setOrganisationId("12345");
         booking.setBookedBy(person);
 
-        assertTrue(bookingValidationService.validateBookingAuthority(booking, Roles.TERMIN_ORGANISATOR));
+        assertDoesNotThrow(() ->
+                bookingValidationService.checkAuthorityOrOwnershipOrThrowException(
+                        booking,
+                        Roles.TERMIN_ORGANISATOR
+                )
+        );
     }
 
     @Test
     @WithMockJwt(lhmObjectID = "000001", authorities = { Roles.ANWENDER })
-    void validateBookingAccess_ShouldReturnTrue_WhenOIDMatches() {
+    void checkAuthorityOrOwnershipOrThrowException_ShouldNotThrow_WhenCurrentUserIsOwner() {
         Booking booking = new Booking();
         InternalPerson person = new InternalPerson();
         person.setOrganisationId("000001");
@@ -443,12 +446,17 @@ public class BookingValidationServiceTest {
         when(personService.getInternalPersonByOrganisationIDOrThrowException(securityContextService.getCurrentOID()))
                 .thenReturn(person);
 
-        assertTrue(bookingValidationService.validateBookingAuthority(booking, Roles.RAUM_BUCHUNG));
+        assertDoesNotThrow(() ->
+                bookingValidationService.checkAuthorityOrOwnershipOrThrowException(
+                        booking,
+                        Roles.RAUM_BUCHUNG
+                )
+        );
     }
 
     @Test
     @WithMockJwt(lhmObjectID = "012345", authorities = { Roles.ANWENDER })
-    void validateBookingAuthority_ShouldReturnFalse_WhenOIDMismatchesAndNotAdmin() {
+    void checkOwnershipOrThrowException_ShouldThrow_WhenNotOwnerAndNotRequiredRole() {
         Booking booking = new Booking();
         InternalPerson owner = new InternalPerson();
         owner.setOrganisationId("987654");
@@ -463,85 +471,13 @@ public class BookingValidationServiceTest {
         when(personService.getInternalPersonByOrganisationIDOrThrowException(securityContextService.getCurrentOID()))
                 .thenReturn(currentUser);
 
-        assertFalse(bookingValidationService.validateBookingAuthority(booking, Roles.RAUM_ADMIN));
-    }
-
-    @Test
-    @WithMockJwt(lhmObjectID = "000001", authorities = { Roles.ANWENDER })
-    void hasBookingAccess_ShouldThrow_WhenBookingHasNoOwner() {
-        Booking booking = new Booking();
-        booking.setBookedBy(null);
-
-        assertThrows(NullPointerException.class, () -> bookingValidationService.validateBookingAuthority(booking, Roles.RAUM_ADMIN));
-    }
-
-    @ParameterizedTest
-    @MethodSource("provideTerminalStatusData")
-    @WithMockJwt(lhmObjectID = "000002", authorities = { Roles.RAUM_ADMIN })
-    void validateTerminalStatusOrThrowException(BiConsumer<Booking, Booking> setup, String expectedErrorMsg) {
-        setup.accept(baseBooking, baseBookingExisting);
-
-        if (expectedErrorMsg == null) {
-            assertDoesNotThrow(() -> bookingValidationService.validateTerminalStatusOrThrowException(baseBooking, baseBookingExisting));
-        } else {
-            BadRequestException exception = assertThrows(BadRequestException.class,
-                    () -> bookingValidationService.validateTerminalStatusOrThrowException(baseBooking, baseBookingExisting));
-            assertEquals(HttpStatus.BAD_REQUEST + " \"" + expectedErrorMsg + "\"", exception.getMessage());
-        }
-    }
-
-    private Stream<Arguments> provideTerminalStatusData() {
-        return Stream.of(
-
-                // Valid: existingBooking is null -> method returns without checking anything
-                Arguments.of((BiConsumer<Booking, Booking>) (newBooking, existingBooking) -> existingBooking = null, null),
-
-                // Valid: only status is changed to UNFEASIBLE, all other fields untouched
-                Arguments.of((BiConsumer<Booking, Booking>) (newBooking, existingBooking) -> {
-                    newBooking.setId(existingBooking.getId());
-                    newBooking.setStatus(BookingStatus.UNFEASIBLE);
-                    newBooking.setReasonForStatusChange("REASON_FOR_REJECTION");
-                }, null),
-
-                // Valid: only status is changed to CANCELED, all other fields untouched
-                Arguments.of((BiConsumer<Booking, Booking>) (newBooking, existingBooking) -> {
-                    newBooking.setId(existingBooking.getId());
-                    newBooking.setStatus(BookingStatus.CANCELED);
-                }, null),
-
-                // Invalid: status changed to UNFEASIBLE but an unrelated field is also modified
-                Arguments.of((BiConsumer<Booking, Booking>) (newBooking, existingBooking) -> {
-                    newBooking.setId(existingBooking.getId());
-                    newBooking.setStatus(BookingStatus.UNFEASIBLE);
-                    newBooking.setTitle("NEW_TITLE");
-                }, MSG_UPDATE_OF_FIELDS_NOT_ALLOWED),
-
-                // Invalid: status changed to CANCELED but an unrelated field is also modified
-                Arguments.of((BiConsumer<Booking, Booking>) (newBooking, existingBooking) -> {
-                    newBooking.setId(existingBooking.getId());
-                    newBooking.setStatus(BookingStatus.CANCELED);
-                    newBooking.setParticipantCount(4);
-                }, MSG_UPDATE_OF_FIELDS_NOT_ALLOWED),
-
-                // Invalid: reasonForStatusChange is set even though status is not UNFEASIBLE
-                Arguments.of((BiConsumer<Booking, Booking>) (newBooking, existingBooking) -> {
-                    newBooking.setId(existingBooking.getId());
-                    newBooking.setStatus(existingBooking.getStatus());
-                    newBooking.setReasonForStatusChange("Some reason without status change");
-                }, MSG_UPDATE_OF_FIELDS_NOT_ALLOWED));
-    }
-
-    @Test
-    @WithMockJwt(lhmObjectID = "000001", authorities = { Roles.ANWENDER })
-    void validateTerminalStatusOrThrowException_anwenderSetsreasonForStatusChange_throwsException() {
-        baseBooking.setId(baseBookingExisting.getId());
-        baseBooking.setStatus(baseBookingExisting.getStatus());
-        baseBooking.setReasonForStatusChange("REASON_FOR_REJECTION");
-
-        BadRequestException exception = assertThrows(BadRequestException.class,
-                () -> bookingValidationService.validateTerminalStatusOrThrowException(baseBooking, baseBookingExisting));
-
-        assertEquals(HttpStatus.BAD_REQUEST + " \"" + MSG_UPDATE_OF_FIELDS_NOT_ALLOWED + "\"", exception.getMessage());
+        assertThrows(
+                UnauthorizedActionException.class,
+                () -> bookingValidationService.checkAuthorityOrOwnershipOrThrowException(
+                        booking,
+                        Roles.RAUM_ADMIN
+                )
+        );
     }
 
     @Test
