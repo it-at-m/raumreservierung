@@ -133,9 +133,7 @@
                   "
                 />
                 <action-button
-                  :disabled="
-                    !isBookingEditable(item) || isLeseberechtigt
-                  "
+                  :disabled="!isBookingEditable(item) || isLeseberechtigt"
                   :icon="mdiCalendarEditOutline"
                   @click="
                     router.push({
@@ -208,11 +206,10 @@ const isMyBooking = computed(() => route.name === ROUTES.MY_BOOKINGS_LIST);
 //Hot Fix until DIRRNEU-268---------------------------------------------------------------------------------------------
 const isAllBookings = computed(() => route.name === ROUTES.BOOKINGS_LIST);
 const isLeseberechtigtAndAllBookings = computed(
-  () =>
-    isAllBookings.value && isLeseberechtigt.value
+  () => isAllBookings.value && isLeseberechtigt.value
 );
-const isLeseberechtigt = computed(
-    () => userStore.user.user_roles?.includes("leseberechtigt")
+const isLeseberechtigt = computed(() =>
+  userStore.user.user_roles?.includes("leseberechtigt")
 );
 //----------------------------------------------------------------------------------------------------------------------
 
