@@ -61,7 +61,6 @@
     "roomResourceManagementCard": {
       "subtitle": "Neue {domain} zu bestehender Liste hinzufügen."
     },
-    "dateDisplay": "{day}, {date}",
     "bookingDetailsSummary": {
       "annotation": "Anmerkung",
       "selectedEquipment": "Gewählte Ausstattung"
