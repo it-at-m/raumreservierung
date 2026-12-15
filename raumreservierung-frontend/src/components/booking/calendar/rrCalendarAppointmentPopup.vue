@@ -146,12 +146,12 @@ const { config } = useBookingStatusConfig(
 );
 const color = computed(() => {
   if (
-    appointment.bookingMinimal.bookingType !=
+    appointment.bookingMinimal.bookingType ===
     BookingRequestDTOBookingTypeEnum.DEFAULT
   ) {
-    return appointment.bookingMinimal.bookingType.toLowerCase();
+    return config.value.color;
   }
-  return config.value.color;
+  return appointment.bookingMinimal.bookingType.toLowerCase();
 });
 </script>
 

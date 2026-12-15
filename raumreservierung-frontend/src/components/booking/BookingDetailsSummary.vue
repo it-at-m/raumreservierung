@@ -294,10 +294,10 @@ const emitNewBookingStatus = async (
 };
 
 const color = computed(() => {
-  if (booking?.bookingType != BookingRequestDTOBookingTypeEnum.DEFAULT) {
-    return booking?.bookingType?.toLowerCase();
+  if (booking?.bookingType === BookingRequestDTOBookingTypeEnum.DEFAULT) {
+    return config.value.color;
   }
-  return config.value.color;
+  return booking?.bookingType?.toLowerCase();
 });
 </script>
 
