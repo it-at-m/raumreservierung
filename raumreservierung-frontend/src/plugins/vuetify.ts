@@ -54,8 +54,8 @@ export default createVuetify({
           statusCanceled: "#D54234",
           statusDefault: "#1A3DA5",
           // Special Bookings
-          service:"#ff7800",
-          free:"#909090",
+          service: "#ff7800",
+          free: "#909090",
           //Calendar
           weekendColor: "#c8c8c844",
           publicHolidayColor: "#F6D69666",

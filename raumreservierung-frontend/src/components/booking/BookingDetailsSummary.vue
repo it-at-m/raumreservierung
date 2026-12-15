@@ -1,7 +1,7 @@
 <template>
   <v-card :loading="loading">
     <v-card-item
-      :class="`bg-${config.color}`"
+      :class="`bg-${color}`"
       :title="booking?.title"
       :append-icon="mdiCalendarQuestionOutline"
     />
@@ -212,9 +212,10 @@
 </template>
 
 <script setup lang="ts">
-import type {
-  BookingDetailResponseDTO,
-  BookingStatusDTOCurrentStatusEnum,
+import {
+  type BookingDetailResponseDTO,
+  BookingRequestDTOBookingTypeEnum,
+  type BookingStatusDTOCurrentStatusEnum,
 } from "@/api/raumreservierung-backend";
 
 import {
@@ -244,6 +245,7 @@ import {
 import { useHasRole } from "@/composables/useIsPrivileged.ts";
 import { ROUTES } from "@/types/Routes.ts";
 import { toDateString, toTimeString } from "@/util/formatter.ts";
+import { computed } from "vue";
 
 const { t } = useI18n();
 
@@ -290,6 +292,13 @@ const emitNewBookingStatus = async (
 ) => {
   emit("statusAction", newStatus);
 };
+
+const color = computed(() => {
+  if (booking?.bookingType != BookingRequestDTOBookingTypeEnum.DEFAULT) {
+    return booking?.bookingType?.toLowerCase();
+  }
+  return config.value.color;
+});
 </script>
 
 <style scoped></style>

@@ -84,7 +84,10 @@
 </template>
 
 <script setup lang="ts">
-import {BookingRequestDTOBookingTypeEnum, type RoomListResponseDTO} from "@/api/raumreservierung-backend";
+import {
+  BookingRequestDTOBookingTypeEnum,
+  type RoomListResponseDTO,
+} from "@/api/raumreservierung-backend";
 import type { CalendarAppointmentEvent } from "@/components/booking/calendar/rrCalendarAppointmentEvent.vue";
 
 import { mdiChevronLeft, mdiChevronRight } from "@mdi/js";
@@ -306,11 +309,14 @@ const { selectedOpen, selectedEvent, selectedElement, showEvent } =
 const getEventColor = (event: unknown): string => {
   const eventPayload = event as CalendarAppointmentEvent;
 
-  if(!eventPayload.raw.id){
+  if (!eventPayload.raw.id) {
     return FALLBACK_CONFIG.color;
   }
 
-  if (eventPayload.raw.bookingMinimal.bookingType != BookingRequestDTOBookingTypeEnum.DEFAULT) {
+  if (
+    eventPayload.raw.bookingMinimal.bookingType !=
+    BookingRequestDTOBookingTypeEnum.DEFAULT
+  ) {
     return eventPayload.raw.bookingMinimal.bookingType.toLowerCase();
   }
   return resolveColor(eventPayload.raw.bookingMinimal.status);
