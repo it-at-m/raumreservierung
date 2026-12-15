@@ -183,17 +183,15 @@ import {
   useBookingStatusConfig,
   useIsBookingEditable,
 } from "@/composables/useBookingStatus.ts";
-import { useIsPrivileged } from "@/composables/useIsPrivileged.ts";
+import { useHasRole, useIsPrivileged } from "@/composables/useIsPrivileged.ts";
 import { DATE_FORMAT_DDMMYY, TIME_FORMAT_HHMM } from "@/constants.ts";
 import { ROUTES } from "@/types/Routes.ts";
 import { dateEquals, toEndofDay, toStartOfDay } from "@/util/timeUtil.ts";
 import ExportWeekScheduleCard from "@/components/booking/ExportWeekScheduleCard.vue";
 import RrDialogButton from "@/components/common/buttons/rrDialogButton.vue";
-import { useUserStore } from "@/stores/user.ts";
 
 const route = useRoute();
 const router = useRouter();
-const userStore = useUserStore();
 
 const { getStatusGroupKey, expandStatus, statusGroups } =
   useBookingStatusConfig();
@@ -208,9 +206,7 @@ const isAllBookings = computed(() => route.name === ROUTES.BOOKINGS_LIST);
 const isLeseberechtigtAndAllBookings = computed(
   () => isAllBookings.value && isLeseberechtigt.value
 );
-const isLeseberechtigt = computed(() =>
-  userStore.user.user_roles?.includes("leseberechtigt")
-);
+const isLeseberechtigt = computed(() => useHasRole("leseberechtigt").value);
 //----------------------------------------------------------------------------------------------------------------------
 
 const canEditBookings = useIsPrivileged("bookings:manage");
