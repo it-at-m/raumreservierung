@@ -134,7 +134,7 @@
                 />
                 <action-button
                   :disabled="
-                    !isBookingEditable(item) || isLeseberechtigtAndAllBookings
+                    !isBookingEditable(item) || isLeseberechtigt
                   "
                   :icon="mdiCalendarEditOutline"
                   @click="
@@ -209,7 +209,10 @@ const isMyBooking = computed(() => route.name === ROUTES.MY_BOOKINGS_LIST);
 const isAllBookings = computed(() => route.name === ROUTES.BOOKINGS_LIST);
 const isLeseberechtigtAndAllBookings = computed(
   () =>
-    isAllBookings.value && userStore.user.user_roles?.includes("leseberechtigt")
+    isAllBookings.value && isLeseberechtigt.value
+);
+const isLeseberechtigt = computed(
+    () => userStore.user.user_roles?.includes("leseberechtigt")
 );
 //----------------------------------------------------------------------------------------------------------------------
 
