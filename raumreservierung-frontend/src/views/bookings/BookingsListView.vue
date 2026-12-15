@@ -189,7 +189,7 @@ const isAllBookings = computed(() => route.name === ROUTES.BOOKINGS_LIST);
 const isLeseberechtigtAndAllBookings = computed(
   () => isAllBookings.value && isLeseberechtigt.value
 );
-const isLeseberechtigt = computed(() => useHasRole("leseberechtigt").value);
+const isLeseberechtigt = useHasRole("leseberechtigt");
 //----------------------------------------------------------------------------------------------------------------------
 
 const canEditBookings = useIsPrivileged("bookings:manage");
