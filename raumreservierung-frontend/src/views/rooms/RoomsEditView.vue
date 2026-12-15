@@ -211,6 +211,19 @@
               :loading="uploadFileLoading"
               :disabled="uploadFileLoading"
               :model-value="pictureMetaData"
+              :error-messages="
+                uploadFileError
+                  ? t('views.roomEditView.pictureUpload.genericError')
+                  : undefined
+              "
+              :rules="[
+                rules.maxFileSize(
+                  MAX_PICTURE_SIZE_BYTES,
+                  t('views.roomEditView.pictureUpload.maxSizeError', {
+                    maxSize: n(MAX_PICTURE_SIZE_MEGABYTES, 'megabytes'),
+                  })
+                ),
+              ]"
               clearable
               color="accent"
               show-size
@@ -373,6 +386,9 @@ import { EMPTY_ROOM_DATA, mapResponseToRequest } from "@/util/roomTypeUtil.ts";
 import { STATUS_INDICATORS } from "@/constants.ts";
 import { weekScheduleCategories } from "@/constants/WeekScheduleCategory.ts";
 
+const MAX_PICTURE_SIZE_MEGABYTES = 5;
+const MAX_PICTURE_SIZE_BYTES = MAX_PICTURE_SIZE_MEGABYTES * 1000 * 1000;
+
 const isValid = ref<boolean>(false);
 const roomData = ref<RoomRequestDTO>({ ...EMPTY_ROOM_DATA });
 
@@ -393,7 +409,7 @@ type DialogMode = "delete" | "deactivate" | null;
 const dialogMode = ref<DialogMode>(null);
 const showDialog = computed(() => dialogMode.value !== null);
 
-const { t } = useI18n();
+const { t, n } = useI18n();
 
 const rules = useRules();
 
@@ -456,6 +472,10 @@ const uploadPicture = async (value: File | File[]) => {
   const pictureToUpload = Array.isArray(value) ? value[0] : value;
 
   if (pictureToUpload) {
+    if (pictureToUpload.size > MAX_PICTURE_SIZE_BYTES) {
+      pictureMetaData.value = pictureToUpload;
+      return;
+    }
     await uploadFile({ file: pictureToUpload });
     if (uploadFileError.value) {
       return;
