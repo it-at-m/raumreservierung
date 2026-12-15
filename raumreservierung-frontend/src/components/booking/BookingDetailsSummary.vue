@@ -246,6 +246,7 @@ import { useHasRole } from "@/composables/useIsPrivileged.ts";
 import { ROUTES } from "@/types/Routes.ts";
 import { toDateString, toTimeString } from "@/util/formatter.ts";
 import { computed } from "vue";
+import {useCalendarBookingColor} from "@/composables/calendar/useCalendarBookingColor.ts";
 
 const { t } = useI18n();
 
@@ -293,12 +294,7 @@ const emitNewBookingStatus = async (
   emit("statusAction", newStatus);
 };
 
-const color = computed(() => {
-  if (booking?.bookingType === BookingRequestDTOBookingTypeEnum.DEFAULT) {
-    return config.value.color;
-  }
-  return booking?.bookingType?.toLowerCase();
-});
+const color = computed(() => useCalendarBookingColor(booking?.status.currentStatus, booking?.bookingType));
 </script>
 
 <style scoped></style>

@@ -85,7 +85,6 @@
 
 <script setup lang="ts">
 import {
-  BookingRequestDTOBookingTypeEnum,
   type RoomListResponseDTO,
 } from "@/api/raumreservierung-backend";
 import type { CalendarAppointmentEvent } from "@/components/booking/calendar/rrCalendarAppointmentEvent.vue";
@@ -100,11 +99,10 @@ import { useGetAppointments } from "@/composables/api/useAppointmentApi.ts";
 import { useCalendarDragAndDrop } from "@/composables/calendar/useCalendarDragAndDrop.ts";
 import { useCalendarNavigation } from "@/composables/calendar/useCalendarNavigation.ts";
 import { useCalendarPopup } from "@/composables/calendar/useCalendarPopup.ts";
-import { useBookingStatusConfig } from "@/composables/useBookingStatus.ts";
 import { FALLBACK_CATEGORY_ROOM } from "@/constants.ts";
 import { dateEquals, toEndofDay, toStartOfDay } from "@/util/timeUtil.ts";
 import { useGetHolidays } from "@/composables/api/useHolidayApi.ts";
-import { FALLBACK_CONFIG } from "@/constants/BookingStatus.ts";
+import {useCalendarBookingColor} from "@/composables/calendar/useCalendarBookingColor.ts";
 
 interface CalendarCategories {
   name: string;
@@ -128,8 +126,6 @@ const emit = defineEmits<{
   updatedSchedule: [event: CalendarAppointmentEvent];
   createdSchedule: [event: CalendarAppointmentEvent];
 }>();
-
-const { resolveColor } = useBookingStatusConfig();
 
 const calendarCategories = computed(() => {
   const categories = displayedRooms.map(
@@ -308,18 +304,7 @@ const { selectedOpen, selectedEvent, selectedElement, showEvent } =
 
 const getEventColor = (event: unknown): string => {
   const eventPayload = event as CalendarAppointmentEvent;
-
-  if (!eventPayload.raw.id) {
-    return FALLBACK_CONFIG.color;
-  }
-
-  if (
-    eventPayload.raw.bookingMinimal.bookingType !=
-    BookingRequestDTOBookingTypeEnum.DEFAULT
-  ) {
-    return eventPayload.raw.bookingMinimal.bookingType.toLowerCase();
-  }
-  return resolveColor(eventPayload.raw.bookingMinimal.status);
+  return useCalendarBookingColor(eventPayload.raw.bookingMinimal.status, eventPayload.raw.bookingMinimal.bookingType);
 };
 
 const resetAppointmentsAndEdits = () => {

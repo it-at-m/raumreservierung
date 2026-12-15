@@ -106,7 +106,6 @@
 <script setup lang="ts">
 import {
   type AppointmentDetailsResponseDTO,
-  BookingRequestDTOBookingTypeEnum,
 } from "@/api/raumreservierung-backend";
 
 import {
@@ -128,6 +127,7 @@ import {
 import { ROUTES } from "@/types/Routes.ts";
 import { toDateString, toTimeString } from "@/util/formatter.ts";
 import { computed } from "vue";
+import {useCalendarBookingColor} from "@/composables/calendar/useCalendarBookingColor.ts";
 
 const router = useRouter();
 
@@ -144,15 +144,7 @@ const isFeasibleBooking = useIsBookingEditable(
 const { config } = useBookingStatusConfig(
   () => appointment.bookingMinimal.status
 );
-const color = computed(() => {
-  if (
-    appointment.bookingMinimal.bookingType ===
-    BookingRequestDTOBookingTypeEnum.DEFAULT
-  ) {
-    return config.value.color;
-  }
-  return appointment.bookingMinimal.bookingType.toLowerCase();
-});
+const color = computed(() => useCalendarBookingColor(appointment.bookingMinimal.status,appointment.bookingMinimal.bookingType));
 </script>
 
 <style scoped></style>
