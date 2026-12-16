@@ -104,7 +104,9 @@
             <template #[`item.actions`]="{ item }">
               <rr-button-group>
                 <action-button
-                  :disabled="!isBookingEditable(item)"
+                  :disabled="
+                    !isBookingEditable(item) || isLeseberechtigtAndAllBookings
+                  "
                   type="edit"
                   @click="
                     router.push({
@@ -116,7 +118,7 @@
                   "
                 />
                 <action-button
-                  :disabled="!isBookingEditable(item)"
+                  :disabled="!isBookingEditable(item) || isLeseberechtigt"
                   :icon="mdiCalendarEditOutline"
                   @click="
                     router.push({
@@ -165,7 +167,7 @@ import {
   useBookingStatusConfig,
   useIsBookingEditable,
 } from "@/composables/useBookingStatus.ts";
-import { useIsPrivileged } from "@/composables/useIsPrivileged.ts";
+import { useHasRole, useIsPrivileged } from "@/composables/useIsPrivileged.ts";
 import { ROUTES } from "@/types/Routes.ts";
 import { dateEquals, toEndofDay, toStartOfDay } from "@/util/timeUtil.ts";
 import ExportWeekScheduleCard from "@/components/booking/ExportWeekScheduleCard.vue";
@@ -181,6 +183,14 @@ const isBookingEditable = useIsBookingEditable();
 const { t, d } = useI18n();
 
 const isMyBooking = computed(() => route.name === ROUTES.MY_BOOKINGS_LIST);
+
+//Hot Fix until DIRRNEU-268---------------------------------------------------------------------------------------------
+const isAllBookings = computed(() => route.name === ROUTES.BOOKINGS_LIST);
+const isLeseberechtigtAndAllBookings = computed(
+  () => isAllBookings.value && isLeseberechtigt.value
+);
+const isLeseberechtigt = useHasRole("leseberechtigt");
+//----------------------------------------------------------------------------------------------------------------------
 
 const canEditBookings = useIsPrivileged("bookings:manage");
 
