@@ -84,9 +84,7 @@
 </template>
 
 <script setup lang="ts">
-import {
-  type RoomListResponseDTO,
-} from "@/api/raumreservierung-backend";
+import { type RoomListResponseDTO } from "@/api/raumreservierung-backend";
 import type { CalendarAppointmentEvent } from "@/components/booking/calendar/rrCalendarAppointmentEvent.vue";
 
 import { mdiChevronLeft, mdiChevronRight } from "@mdi/js";
@@ -102,7 +100,7 @@ import { useCalendarPopup } from "@/composables/calendar/useCalendarPopup.ts";
 import { FALLBACK_CATEGORY_ROOM } from "@/constants.ts";
 import { dateEquals, toEndofDay, toStartOfDay } from "@/util/timeUtil.ts";
 import { useGetHolidays } from "@/composables/api/useHolidayApi.ts";
-import {useCalendarBookingColor} from "@/composables/calendar/useCalendarBookingColor.ts";
+import { useCalendarBookingColor } from "@/composables/calendar/useCalendarBookingColor.ts";
 
 interface CalendarCategories {
   name: string;
@@ -305,7 +303,10 @@ const { selectedOpen, selectedEvent, selectedElement, showEvent } =
 
 const getEventColor = (event: unknown): string => {
   const eventPayload = event as CalendarAppointmentEvent;
-  return resolveCalendarColor(eventPayload.raw.bookingMinimal.status, eventPayload.raw.bookingMinimal.bookingType);
+  return resolveCalendarColor(
+    eventPayload.raw.bookingMinimal.status,
+    eventPayload.raw.bookingMinimal.bookingType
+  );
 };
 
 const resetAppointmentsAndEdits = () => {

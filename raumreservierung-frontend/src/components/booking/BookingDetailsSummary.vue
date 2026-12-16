@@ -237,14 +237,12 @@ import { useRouter } from "vue-router";
 
 import BaseButton from "@/components/common/buttons/BaseButton.vue";
 import IconInformation from "@/components/common/IconInformation.vue";
-import {
-  useIsBookingEditable,
-} from "@/composables/useBookingStatus.ts";
+import { useIsBookingEditable } from "@/composables/useBookingStatus.ts";
 import { useHasRole } from "@/composables/useIsPrivileged.ts";
 import { ROUTES } from "@/types/Routes.ts";
 import { toDateString, toTimeString } from "@/util/formatter.ts";
 import { computed } from "vue";
-import {useCalendarBookingColor} from "@/composables/calendar/useCalendarBookingColor.ts";
+import { useCalendarBookingColor } from "@/composables/calendar/useCalendarBookingColor.ts";
 
 const { t } = useI18n();
 
@@ -292,7 +290,9 @@ const emitNewBookingStatus = async (
   emit("statusAction", newStatus);
 };
 
-const color = computed(() => resolveCalendarColor(booking?.status.currentStatus, booking?.bookingType));
+const color = computed(() =>
+  resolveCalendarColor(booking?.status.currentStatus, booking?.bookingType)
+);
 </script>
 
 <style scoped></style>
