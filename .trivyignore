@@ -1,2 +1,6 @@
 # picomatch: No DoS applicable here as not used inside of Node.js
 CVE-2026-112366
+# cross-spawn (via eslint): Windows-only vulnerabilities and not used inside Node.js
+CVE-2026-137199
+CVE-2026-137198
+CVE-2026-137197
