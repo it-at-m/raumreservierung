@@ -110,6 +110,7 @@ interface CalendarCategories {
 }
 
 const { t } = useI18n();
+const { resolveCalendarColor } = useCalendarBookingColor();
 const localEvents = ref<CalendarAppointmentEvent[]>([]);
 const editedAppointments = ref<Map<string, CalendarAppointmentEvent>>(
   new Map()
@@ -304,7 +305,7 @@ const { selectedOpen, selectedEvent, selectedElement, showEvent } =
 
 const getEventColor = (event: unknown): string => {
   const eventPayload = event as CalendarAppointmentEvent;
-  return useCalendarBookingColor(eventPayload.raw.bookingMinimal.status, eventPayload.raw.bookingMinimal.bookingType);
+  return resolveCalendarColor(eventPayload.raw.bookingMinimal.status, eventPayload.raw.bookingMinimal.bookingType);
 };
 
 const resetAppointmentsAndEdits = () => {

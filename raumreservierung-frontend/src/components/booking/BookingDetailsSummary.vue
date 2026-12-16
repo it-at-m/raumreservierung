@@ -214,7 +214,6 @@
 <script setup lang="ts">
 import {
   type BookingDetailResponseDTO,
-  BookingRequestDTOBookingTypeEnum,
   type BookingStatusDTOCurrentStatusEnum,
 } from "@/api/raumreservierung-backend";
 
@@ -239,7 +238,6 @@ import { useRouter } from "vue-router";
 import BaseButton from "@/components/common/buttons/BaseButton.vue";
 import IconInformation from "@/components/common/IconInformation.vue";
 import {
-  useBookingStatusConfig,
   useIsBookingEditable,
 } from "@/composables/useBookingStatus.ts";
 import { useHasRole } from "@/composables/useIsPrivileged.ts";
@@ -268,7 +266,7 @@ const isRA = useHasRole("raumadmin");
 
 const isBookingEditable = useIsBookingEditable(() => booking);
 
-const { config } = useBookingStatusConfig(() => booking?.status.currentStatus);
+const { resolveCalendarColor } = useCalendarBookingColor();
 
 const emit = defineEmits<{
   statusAction: [newStatus: BookingStatusDTOCurrentStatusEnum];
@@ -294,7 +292,7 @@ const emitNewBookingStatus = async (
   emit("statusAction", newStatus);
 };
 
-const color = computed(() => useCalendarBookingColor(booking?.status.currentStatus, booking?.bookingType));
+const color = computed(() => resolveCalendarColor(booking?.status.currentStatus, booking?.bookingType));
 </script>
 
 <style scoped></style>

@@ -2,19 +2,21 @@ import {BookingRequestDTOBookingTypeEnum, BookingStatusDTOCurrentStatusEnum} fro
 import {useBookingStatusConfig} from "@/composables/useBookingStatus.ts";
 import { FALLBACK_CONFIG } from "@/constants/BookingStatus.ts";
 
-export function useCalendarBookingColor(
-    status?: BookingStatusDTOCurrentStatusEnum,
-    type?: BookingRequestDTOBookingTypeEnum
-) {
-    if (!type || !status) {
-        return FALLBACK_CONFIG.color;
-    }
+export function useCalendarBookingColor() {
+    const { resolveColor } = useBookingStatusConfig();
+    const resolveCalendarColor = (status?: BookingStatusDTOCurrentStatusEnum, type?: BookingRequestDTOBookingTypeEnum) =>{
+        if (!type || !status) {
+            return FALLBACK_CONFIG.color;
+        }
 
-    if (type === BookingRequestDTOBookingTypeEnum.DEFAULT) {
-        const { config } = useBookingStatusConfig(
-            () => status
-        );
-        return config.value.color;
-    }
-    return type.toLowerCase();
+        if (type === BookingRequestDTOBookingTypeEnum.DEFAULT) {
+
+            return resolveColor(status);
+        }
+        return type.toLowerCase();
+    };
+
+    return {
+        resolveCalendarColor
+    };
 }

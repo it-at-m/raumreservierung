@@ -130,7 +130,7 @@ import { computed } from "vue";
 import {useCalendarBookingColor} from "@/composables/calendar/useCalendarBookingColor.ts";
 
 const router = useRouter();
-
+const {resolveCalendarColor} = useCalendarBookingColor();
 const { t } = useI18n();
 
 const { appointment } = defineProps<{
@@ -144,7 +144,7 @@ const isFeasibleBooking = useIsBookingEditable(
 const { config } = useBookingStatusConfig(
   () => appointment.bookingMinimal.status
 );
-const color = computed(() => useCalendarBookingColor(appointment.bookingMinimal.status,appointment.bookingMinimal.bookingType));
+const color = computed(() => resolveCalendarColor(appointment.bookingMinimal.status,appointment.bookingMinimal.bookingType));
 </script>
 
 <style scoped></style>
