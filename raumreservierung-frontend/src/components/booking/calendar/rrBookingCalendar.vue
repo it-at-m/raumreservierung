@@ -180,7 +180,7 @@ const { data: holidays } = useGetHolidays(() => {
 });
 
 const { data: bookingAppointments } = useGetAppointments(() => {
-  return roomId
+  return roomId || !bookingId
     ? undefined
     : {
         bookingId: bookingId,
