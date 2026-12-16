@@ -141,6 +141,7 @@
                   })
                 ),
               ]"
+              hide-details="auto"
             />
           </v-col>
           <v-col>
@@ -165,6 +166,7 @@
               ]"
               color="accent"
               :label="t('domain.room.location')"
+              hide-details="auto"
             />
           </v-col>
         </v-row>
@@ -192,6 +194,7 @@
                   })
                 ),
               ]"
+              hide-details="auto"
             />
           </v-col>
           <v-col
@@ -215,6 +218,7 @@
               color="accent"
               show-size
               prepend-icon=""
+              hide-details="auto"
               accept="image/png, image/jpeg"
               :prepend-inner-icon="mdiImageOutline"
               :label="t('domain.room.image')"
@@ -242,6 +246,7 @@
               color="accent"
               variant="outlined"
               :label="t('domain.room.locationDescription')"
+              hide-details="auto"
             />
           </v-col>
         </v-row>
@@ -260,6 +265,7 @@
               color="accent"
               :label="t('domain.room.usableArea')"
               variant="outlined"
+              hide-details="auto"
             />
           </v-col>
           <v-col>
@@ -271,6 +277,7 @@
               color="accent"
               variant="outlined"
               :label="t('domain.room.capacity.max')"
+              hide-details="auto"
             />
           </v-col>
         </v-row>
@@ -289,6 +296,7 @@
               v-model="contactPersonObject"
               :type="InternalPersonRequestDtoTypeEnum.INTERNAL"
               :label="t('domain.room.contactPerson')"
+              hide-details="auto"
             />
           </v-col>
         </v-row>
