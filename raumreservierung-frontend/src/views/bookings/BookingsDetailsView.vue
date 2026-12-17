@@ -138,33 +138,30 @@
               :organisation="bookedForOrganisation"
             />
           </details-card>
-          <div
+          <details-card
             v-if="
               getBookingData?.bookedFor?.id !== getBookingData?.bookedBy?.id &&
               !getBookingLoading
             "
             class="mt-4"
+            :title="t('views.bookingDetailsView.bookedBy')"
+            :icon="mdiAccountOutline"
           >
-            <details-card
-              :title="t('views.bookingDetailsView.bookedBy')"
-              :icon="mdiAccountOutline"
-            >
-              <contact-info
-                :name="
-                  t('common.format.fullNameWithTitle', {
-                    title: t(
-                      `views.roomDetailsView.titlePrefix.${(getBookingData?.bookedBy?.title ?? ExternalPersonResponseDtoTitleEnum.NONE).toLowerCase()}`
-                    ),
-                    firstName: getBookingData?.bookedBy?.firstName,
-                    lastName: getBookingData?.bookedBy?.lastName,
-                  })
-                "
-                :email="getBookingData?.bookedBy?.email"
-                :phone="getBookingData?.bookedBy?.telefonNumber"
-                :organisation="getBookingData?.organisationUnit"
-              />
-            </details-card>
-          </div>
+            <contact-info
+              :name="
+                t('common.format.fullNameWithTitle', {
+                  title: t(
+                    `views.roomDetailsView.titlePrefix.${(getBookingData?.bookedBy?.title ?? ExternalPersonResponseDtoTitleEnum.NONE).toLowerCase()}`
+                  ),
+                  firstName: getBookingData?.bookedBy?.firstName,
+                  lastName: getBookingData?.bookedBy?.lastName,
+                })
+              "
+              :email="getBookingData?.bookedBy?.email"
+              :phone="getBookingData?.bookedBy?.telefonNumber"
+              :organisation="getBookingData?.organisationUnit"
+            />
+          </details-card>
         </div>
         <div
           v-if="getBookingData?.recurringRule"

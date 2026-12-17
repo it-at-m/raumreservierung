@@ -6,6 +6,7 @@
   >
     <v-responsive>
       <v-card
+        :class="$attrs.class"
         color="secondary"
         variant="tonal"
       >
