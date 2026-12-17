@@ -20,16 +20,18 @@
       <v-list-item v-bind="itemProps">
         <template #title>
           {{ item.title }}
-          <span class="text-medium-emphasis">{{
-            t("common.format.braces", {
-              content: t(
-                "components.seatingTypeParticipantsSelector.capacity",
-                {
-                  count: item.capacity,
-                }
-              ),
-            })
-          }}</span>
+          <span class="text-medium-emphasis">
+            {{
+              t("common.format.braces", {
+                content: t(
+                  "components.seatingTypeParticipantsSelector.capacity",
+                  {
+                    count: item.capacity,
+                  }
+                ),
+              })
+            }}
+          </span>
         </template>
       </v-list-item>
     </template>
