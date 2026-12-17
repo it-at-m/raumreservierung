@@ -293,6 +293,7 @@
               v-model="roomData.roomSeatingCapacities!"
               :max-room-capacity="roomData.capacity"
               :room-id="roomId"
+              :rules="[(value) => value?.length > 0 || 'Mindestens eine Bestuhlungsart muss hinterlegt werden.']"
             />
           </v-col>
         </v-row>

@@ -18,6 +18,8 @@ import java.io.Serial;
 import java.util.HashSet;
 import java.util.Optional;
 import java.util.Set;
+
+import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -59,6 +61,7 @@ public class Room extends BaseEntity {
     private WeekScheduleCategory weekScheduleCategory;
 
     @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true, mappedBy = "room")
+    @Size(min = 1)
     private Set<RoomSeatingCapacity> roomSeatingCapacities = new HashSet<>();
 
     @ManyToMany
