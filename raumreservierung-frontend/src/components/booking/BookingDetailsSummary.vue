@@ -1,7 +1,7 @@
 <template>
   <v-card :loading="loading">
     <v-card-item
-      :class="`bg-${config.color}`"
+      :class="`bg-${color}`"
       :title="booking?.title"
       :append-icon="mdiCalendarQuestionOutline"
     />
@@ -214,9 +214,9 @@
 </template>
 
 <script setup lang="ts">
-import type {
-  BookingDetailResponseDTO,
-  BookingStatusDTOCurrentStatusEnum,
+import {
+  type BookingDetailResponseDTO,
+  type BookingStatusDTOCurrentStatusEnum,
 } from "@/api/raumreservierung-backend";
 
 import {
@@ -239,15 +239,13 @@ import { useRouter } from "vue-router";
 
 import BaseButton from "@/components/common/buttons/BaseButton.vue";
 import IconInformation from "@/components/common/IconInformation.vue";
-import {
-  useBookingStatusConfig,
-  useIsBookingEditable,
-} from "@/composables/useBookingStatus.ts";
+import { useIsBookingEditable} from "@/composables/useBookingStatus.ts";
 import { useHasRole, useIsPrivileged } from "@/composables/useIsPrivileged.ts";
 import { ROUTES } from "@/types/Routes.ts";
 import { toDateString, toTimeString } from "@/util/formatter.ts";
-import { useUserStore } from "@/stores/user.ts";
 import { computed } from "vue";
+import { useCalendarBookingColor } from "@/composables/calendar/useCalendarBookingColor.ts";
+import { useUserStore } from "@/stores/user.ts";
 
 const { t } = useI18n();
 
@@ -273,7 +271,7 @@ const isBookingEditable = useIsBookingEditable(() => booking);
 
 const canEditAllBookings = useIsPrivileged("bookings:manage");
 
-const { config } = useBookingStatusConfig(() => booking?.status.currentStatus);
+const { resolveCalendarColor } = useCalendarBookingColor();
 
 const isOwnBooking = computed(
   () =>
@@ -307,6 +305,10 @@ const emitNewBookingStatus = async (
 ) => {
   emit("statusAction", newStatus);
 };
+
+const color = computed(() =>
+  resolveCalendarColor(booking?.status.currentStatus, booking?.bookingType)
+);
 </script>
 
 <style scoped></style>

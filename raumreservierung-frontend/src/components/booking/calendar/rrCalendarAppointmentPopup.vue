@@ -5,7 +5,7 @@
     max-width="600px"
   >
     <v-sheet
-      :color="config.color"
+      :color="color"
       class="pa-4 d-flex align-center"
     >
       <span class="text-h6">{{ appointment.bookingMinimal.title }}</span>
@@ -106,7 +106,7 @@
 </template>
 
 <script setup lang="ts">
-import type { AppointmentDetailsResponseDTO } from "@/api/raumreservierung-backend";
+import { type AppointmentDetailsResponseDTO } from "@/api/raumreservierung-backend";
 
 import {
   mdiAccountOutline,
@@ -126,10 +126,12 @@ import {
 } from "@/composables/useBookingStatus.ts";
 import { ROUTES } from "@/types/Routes.ts";
 import { toDateString, toTimeString } from "@/util/formatter.ts";
+import { computed } from "vue";
+import { useCalendarBookingColor } from "@/composables/calendar/useCalendarBookingColor.ts";
 import { useIsPrivileged } from "@/composables/useIsPrivileged.ts";
 
 const router = useRouter();
-
+const { resolveCalendarColor } = useCalendarBookingColor();
 const { t } = useI18n();
 
 const { appointment } = defineProps<{
@@ -142,6 +144,12 @@ const isFeasibleBooking = useIsBookingEditable(
 
 const { config } = useBookingStatusConfig(
   () => appointment.bookingMinimal.status
+);
+const color = computed(() =>
+  resolveCalendarColor(
+    appointment.bookingMinimal.status,
+    appointment.bookingMinimal.bookingType
+  )
 );
 </script>
 
