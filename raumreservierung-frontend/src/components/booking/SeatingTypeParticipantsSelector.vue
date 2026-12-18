@@ -9,7 +9,7 @@
     :label="t('generics.select', { domain: t('domain.seatingType.header') })"
     variant="outlined"
     :disabled="getSeatingTypeLoading || loading"
-    hide-details
+    hide-details="auto"
     :suffix="
       t('components.seatingTypeParticipantsSelector.maxCapacity', {
         count: infoMaxCapacity,

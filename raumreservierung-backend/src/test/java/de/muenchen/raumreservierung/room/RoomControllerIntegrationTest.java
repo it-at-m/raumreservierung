@@ -363,8 +363,13 @@ class RoomControllerIntegrationTest {
         assertEquals(expectedRooms, Arrays.asList(getResponse.getBody()));
     }
 
+    private SeatingCapacityRequestDTO createDefaultSeatingCapacityRequest() {
+        SeatingType seatingType = createBaseSeatingType();
+        return new SeatingCapacityRequestDTO(seatingType.getId(), 10);
+    }
+
     private RoomRequestDTO createBaseRequest() {
-        return createBaseRequest(List.of(), List.of(), null);
+        return createBaseRequest(List.of(createDefaultSeatingCapacityRequest()), List.of(), null);
     }
 
     private RoomRequestDTO createBaseRequest(List<SeatingCapacityRequestDTO> seatingReqs, List<UUID> equipmentUUIDs, UUID contactPersonId) {
@@ -392,7 +397,7 @@ class RoomControllerIntegrationTest {
                 1000,
                 isActive,
                 400,
-                List.of(),
+                List.of(createDefaultSeatingCapacityRequest()),
                 List.of(),
                 null,
                 null,
@@ -408,7 +413,7 @@ class RoomControllerIntegrationTest {
                 200,
                 true,
                 50,
-                List.of(),
+                List.of(createDefaultSeatingCapacityRequest()),
                 List.of(),
                 null,
                 null,
