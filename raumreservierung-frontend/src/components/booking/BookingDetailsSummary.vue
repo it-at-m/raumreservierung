@@ -239,7 +239,7 @@ import { useRouter } from "vue-router";
 
 import BaseButton from "@/components/common/buttons/BaseButton.vue";
 import IconInformation from "@/components/common/IconInformation.vue";
-import { useIsBookingEditable} from "@/composables/useBookingStatus.ts";
+import { useIsBookingEditable } from "@/composables/useBookingStatus.ts";
 import { useHasRole, useIsPrivileged } from "@/composables/useIsPrivileged.ts";
 import { ROUTES } from "@/types/Routes.ts";
 import { toDateString, toTimeString } from "@/util/formatter.ts";
