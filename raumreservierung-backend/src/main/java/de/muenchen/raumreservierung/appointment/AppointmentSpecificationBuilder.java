@@ -31,8 +31,8 @@ public final class AppointmentSpecificationBuilder {
     public static <T extends Appointment> Specification<T> fromFilterWithStatusForOverlappingOccupancy(final AppointmentFilterDTO appointmentFilterDTO, final BookingStatus status) {
         return Specification.allOf(
                 commonSpecifications(appointmentFilterDTO, status),
-                AppointmentSpecifications.filterForOccupancyEndOnOrAfter(appointmentFilterDTO.startDate()),
-                AppointmentSpecifications.filterForOccupancyStartOnOrBefore(appointmentFilterDTO.endDate())
+                AppointmentSpecifications.filterForOccupancyEndAfter(appointmentFilterDTO.startDate()),
+                AppointmentSpecifications.filterForOccupancyStartBefore(appointmentFilterDTO.endDate())
         );
     }
 

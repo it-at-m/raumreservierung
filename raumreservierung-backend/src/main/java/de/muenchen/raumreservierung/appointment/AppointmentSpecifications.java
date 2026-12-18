@@ -64,22 +64,17 @@ public final class AppointmentSpecifications {
         return (root, query, cb) -> cb.lessThanOrEqualTo(root.get(Appointment_.schedule).get(ScheduleTemplate_.occupancyEnd), dateTime);
     }
 
-    static <T extends Appointment> Specification<T> filterForOccupancyEndOnOrAfter(final OffsetDateTime dateTime) {
+    static <T extends Appointment> Specification<T> filterForOccupancyEndAfter(final OffsetDateTime dateTime) {
         if (dateTime == null) {
             return null;
         }
-        return (root, query, cb) -> cb.greaterThanOrEqualTo(root.get(Appointment_.schedule).get(ScheduleTemplate_.occupancyEnd), dateTime);
+        return (root, query, cb) -> cb.greaterThan(root.get(Appointment_.schedule).get(ScheduleTemplate_.occupancyEnd), dateTime);
     }
 
-    static <T extends Appointment> Specification<T> filterForOccupancyStartOnOrBefore(final OffsetDateTime dateTime) {
+    static <T extends Appointment> Specification<T> filterForOccupancyStartBefore(final OffsetDateTime dateTime) {
         if (dateTime == null) {
             return null;
         }
-        return (root, query, cb) -> cb.lessThanOrEqualTo(root.get(Appointment_.schedule).get(ScheduleTemplate_.occupancyStart), dateTime);
+        return (root, query, cb) -> cb.lessThan(root.get(Appointment_.schedule).get(ScheduleTemplate_.occupancyStart), dateTime);
     }
-
-    static <T extends Appointment> Specification<T> filterForOccupancyEndAfter(final OffsetDateTime now) {
-        return (root, query, cb) -> cb.greaterThan(root.get(Appointment_.schedule).get(ScheduleTemplate_.occupancyEnd), now);
-    }
-
 }
