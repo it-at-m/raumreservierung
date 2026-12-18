@@ -65,12 +65,15 @@ const itemsWithCapacity = computed(() =>
     if (!seatingType.isActive && seatingType.id !== initialSeatingTypeId) {
       return [];
     }
+
     const capacity = availableSeatingCapacities.find(
       (rsc) => rsc.seatingTypeId === seatingType.id
     )?.capacity;
+
     if (!capacity) {
       return [];
     }
+
     return [
       {
         ...seatingType,
