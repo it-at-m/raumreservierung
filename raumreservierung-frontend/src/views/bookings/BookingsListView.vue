@@ -105,20 +105,22 @@
               <rr-button-group>
                 <action-button
                   :disabled="
-                    !isBookingEditable(item) || isLeseberechtigtAndAllBookings
+                    !isBookingEditable(item) ||
+                    (isLeseberechtigt && !isOwnBooking(item))
                   "
                   type="edit"
                   @click="
                     router.push({
-                      name: isMyBooking
-                        ? ROUTES.MY_BOOKINGS_EDIT
-                        : ROUTES.BOOKINGS_EDIT,
+                      name:
+                        isMyBooking || isOwnBooking(item)
+                          ? ROUTES.MY_BOOKINGS_EDIT
+                          : ROUTES.BOOKINGS_EDIT,
                       params: { id: item.id },
                     })
                   "
                 />
                 <action-button
-                  :disabled="!isBookingEditable(item) || isLeseberechtigt"
+                  :disabled="!isBookingEditable(item)"
                   :icon="mdiCalendarEditOutline"
                   @click="
                     router.push({
@@ -172,6 +174,7 @@ import { ROUTES } from "@/types/Routes.ts";
 import { dateEquals, toEndofDay, toStartOfDay } from "@/util/timeUtil.ts";
 import ExportWeekScheduleCard from "@/components/booking/ExportWeekScheduleCard.vue";
 import RrDialogButton from "@/components/common/buttons/rrDialogButton.vue";
+import { useUserStore } from "@/stores/user.ts";
 
 const route = useRoute();
 const router = useRouter();
@@ -182,15 +185,15 @@ const isBookingEditable = useIsBookingEditable();
 
 const { t, d } = useI18n();
 
+const userStore = useUserStore();
+
 const isMyBooking = computed(() => route.name === ROUTES.MY_BOOKINGS_LIST);
 
-//Hot Fix until DIRRNEU-268---------------------------------------------------------------------------------------------
-const isAllBookings = computed(() => route.name === ROUTES.BOOKINGS_LIST);
-const isLeseberechtigtAndAllBookings = computed(
-  () => isAllBookings.value && isLeseberechtigt.value
-);
+const isOwnBooking = (booking: BookingListResponseDTO) =>
+  booking.bookedFor.email === userStore.user.email ||
+  booking.bookedBy.email === userStore.user.email;
+
 const isLeseberechtigt = useHasRole("leseberechtigt");
-//----------------------------------------------------------------------------------------------------------------------
 
 const canEditBookings = useIsPrivileged("bookings:manage");
 
