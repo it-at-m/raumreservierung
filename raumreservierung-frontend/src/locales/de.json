@@ -61,7 +61,6 @@
     "roomResourceManagementCard": {
       "subtitle": "Neue {domain} zu bestehender Liste hinzufügen."
     },
-    "dateDisplay": "{day}, {date}",
     "bookingDetailsSummary": {
       "annotation": "Anmerkung",
       "selectedEquipment": "Gewählte Ausstattung"
@@ -100,7 +99,8 @@
       }
     },
     "seatingTypeParticipantsSelector": {
-      "suffix": "Maximale Kapazität {count}"
+      "maxCapacity": "Maximale Kapazität {count}",
+      "capacity": "Kapazität {count}"
     },
     "seatingCapacityEditor": {
       "futureUsage": "Bestuhlung kann nicht gelöscht werden: Verwendung in zukünftiger Buchung."
@@ -152,7 +152,11 @@
     },
     "roomEditView": {
       "deactivationConfirmTitle": "Raum deaktivieren",
-      "deactivationFutureBookingsWarning": "Dieser Raum wird in zukünftigen Buchungen verwendet. Sie können den Raum dennoch deaktivieren."
+      "deactivationFutureBookingsWarning": "Dieser Raum wird in zukünftigen Buchungen verwendet. Sie können den Raum dennoch deaktivieren.",
+      "pictureUpload": {
+        "maxSizeError": "Das Bild darf maximal {maxSize} groß sein.",
+        "genericError": "Das Bild konnte nicht hochgeladen werden."
+      }
     },
     "bookingDetailsView": {
       "header": "Buchungsdetails",

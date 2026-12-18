@@ -69,10 +69,7 @@
               >
                 {{
                   t("common.format.dateSingle", {
-                    date: useDateFormat(
-                      item.schedule.occupancyStart,
-                      DATE_FORMAT_DDMMYY
-                    ).value,
+                    date: d(item.schedule.occupancyStart, "short"),
                   })
                 }}
               </span>
@@ -80,14 +77,8 @@
               <span v-else>
                 {{
                   t("common.format.dateRange", {
-                    start: useDateFormat(
-                      item.schedule.occupancyStart,
-                      DATE_FORMAT_DDMMYY
-                    ).value,
-                    end: useDateFormat(
-                      item.schedule.occupancyEnd,
-                      DATE_FORMAT_DDMMYY
-                    ).value,
+                    start: d(item.schedule.occupancyStart, "short"),
+                    end: d(item.schedule.occupancyEnd, "short"),
                   })
                 }}
               </span>
@@ -96,14 +87,8 @@
               <span>
                 {{
                   t("common.format.dateRange", {
-                    start: useDateFormat(
-                      item.schedule.occupancyStart,
-                      TIME_FORMAT_HHMM
-                    ).value,
-                    end: useDateFormat(
-                      item.schedule.occupancyEnd,
-                      TIME_FORMAT_HHMM
-                    ).value,
+                    start: d(item.schedule.occupancyStart, "time"),
+                    end: d(item.schedule.occupancyEnd, "time"),
                   })
                 }}
               </span>
@@ -119,7 +104,9 @@
             <template #[`item.actions`]="{ item }">
               <rr-button-group>
                 <action-button
-                  :disabled="!isBookingEditable(item)"
+                  :disabled="
+                    !isBookingEditable(item) || isLeseberechtigtAndAllBookings
+                  "
                   type="edit"
                   @click="
                     router.push({
@@ -131,7 +118,7 @@
                   "
                 />
                 <action-button
-                  :disabled="!isBookingEditable(item)"
+                  :disabled="!isBookingEditable(item) || isLeseberechtigt"
                   :icon="mdiCalendarEditOutline"
                   @click="
                     router.push({
@@ -164,7 +151,6 @@ import {
   mdiExport,
   mdiMinus,
 } from "@mdi/js";
-import { useDateFormat } from "@vueuse/core";
 import { useRouteQuery } from "@vueuse/router";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
@@ -181,8 +167,7 @@ import {
   useBookingStatusConfig,
   useIsBookingEditable,
 } from "@/composables/useBookingStatus.ts";
-import { useIsPrivileged } from "@/composables/useIsPrivileged.ts";
-import { DATE_FORMAT_DDMMYY, TIME_FORMAT_HHMM } from "@/constants.ts";
+import { useHasRole, useIsPrivileged } from "@/composables/useIsPrivileged.ts";
 import { ROUTES } from "@/types/Routes.ts";
 import { dateEquals, toEndofDay, toStartOfDay } from "@/util/timeUtil.ts";
 import ExportWeekScheduleCard from "@/components/booking/ExportWeekScheduleCard.vue";
@@ -195,9 +180,17 @@ const { getStatusGroupKey, expandStatus, statusGroups } =
   useBookingStatusConfig();
 const isBookingEditable = useIsBookingEditable();
 
-const { t } = useI18n();
+const { t, d } = useI18n();
 
 const isMyBooking = computed(() => route.name === ROUTES.MY_BOOKINGS_LIST);
+
+//Hot Fix until DIRRNEU-268---------------------------------------------------------------------------------------------
+const isAllBookings = computed(() => route.name === ROUTES.BOOKINGS_LIST);
+const isLeseberechtigtAndAllBookings = computed(
+  () => isAllBookings.value && isLeseberechtigt.value
+);
+const isLeseberechtigt = useHasRole("leseberechtigt");
+//----------------------------------------------------------------------------------------------------------------------
 
 const canEditBookings = useIsPrivileged("bookings:manage");
 

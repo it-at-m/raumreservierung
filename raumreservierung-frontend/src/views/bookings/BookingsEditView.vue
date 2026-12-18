@@ -141,9 +141,12 @@
             >
               <seating-type-selector
                 v-model="bookingData.seatingTypeId"
-                :allowed-ids="currentRoomSeatingTypeIds"
+                :available-seating-capacities="
+                  currentRoom?.roomSeatingCapacities
+                "
                 :info-max-capacity="currentRoomSeatingTypeLimit"
                 :loading="createBookingLoading || updateBookingLoading"
+                :initial-seating-type-id="getBookingData.seatingType?.id"
               />
             </v-col>
             <v-col
@@ -205,7 +208,7 @@
                 <v-row>
                   <v-col
                     cols="12"
-                    md="6"
+                    md
                   >
                     <person-select
                       v-model="bookedFor"
@@ -213,8 +216,9 @@
                     />
                   </v-col>
                   <v-col
+                    v-if="canAddExternalBookedFor"
                     cols="12"
-                    md="6"
+                    md
                   >
                     <person-select
                       v-model="bookedFor"
@@ -353,7 +357,7 @@ import { useSnackbarStore } from "@/stores/snackbar.ts";
 import { useUserStore } from "@/stores/user.ts";
 import { ROUTES } from "@/types/Routes.ts";
 import {
-  EMPTY_BOOKING_REQUEST_DATA,
+  createEmptyBookingRequestData,
   mapBookingResponseToRequest,
 } from "@/util/bookingTypeUtil.ts";
 import { mapResponseToRequest } from "@/util/roomTypeUtil.ts";
@@ -372,7 +376,7 @@ const isUnfeasibleDialogOpen = ref(false);
 
 const currentRoom = ref<RoomRequestDTO>();
 const selectedRoomId = ref<string>();
-const bookingData = ref<BookingRequestDTO>(EMPTY_BOOKING_REQUEST_DATA);
+const bookingData = ref<BookingRequestDTO>(createEmptyBookingRequestData());
 const bookedFor = ref<FindById200Response>();
 const statusFull = ref<BookingStatusFull>(EMPTY_BOOKING_STATUS_DATA);
 
@@ -469,6 +473,8 @@ const { isLoading: getRoomLoading, data: roomReqData } =
 
 const isBookingEditable = useIsBookingEditable(bookingData);
 
+const canAddExternalBookedFor = useIsPrivileged("users:read");
+
 watch(
   () => roomReqData.value?.id,
   () => {
@@ -501,7 +507,7 @@ onMounted(async () => {
     }
   } else {
     // reset to clear maybe filled out data away
-    bookingData.value = { ...EMPTY_BOOKING_REQUEST_DATA };
+    bookingData.value = createEmptyBookingRequestData();
 
     const queryRoomId = route.query.roomId as string | undefined;
     const queryOccupancyStart = route.query.start as string | undefined;
