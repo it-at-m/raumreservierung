@@ -199,14 +199,12 @@ const handleCreate = async (newItemName: string) => {
   outline-offset: -1px;
 }
 
-/* Card heading/title */
 .card-form--error :deep(.v-card-title),
 .card-form--error :deep(.v-card-subtitle),
 .card-form--error :deep(.card-form__title) {
   color: rgb(var(--v-theme-error));
 }
 
-/* Outlined Vuetify fields in child components */
 .card-form--error :deep(.v-field--variant-outlined .v-field__outline) {
   --v-field-border-opacity: 1;
   color: rgb(var(--v-theme-error));
