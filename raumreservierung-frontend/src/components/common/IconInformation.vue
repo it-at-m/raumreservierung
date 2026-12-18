@@ -4,7 +4,14 @@
       :icon="icon"
       class="mr-2"
     />
-    <span>{{ text }}</span>
+    <a
+      v-if="href"
+      :href="href"
+      class="text-decoration-none text-medium-emphasis"
+    >
+      {{ text }}
+    </a>
+    <span v-else>{{ text }}</span>
   </div>
 </template>
 
@@ -12,6 +19,7 @@
 defineProps<{
   icon?: string;
   text?: string;
+  href?: string;
 }>();
 </script>
 
