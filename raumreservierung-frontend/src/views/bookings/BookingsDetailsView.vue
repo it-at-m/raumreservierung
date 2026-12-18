@@ -125,10 +125,24 @@
             :icon="mdiAccountOutline"
             :loading="getBookingLoading"
           >
-            <contact-info
-              :email="getBookingData?.bookedFor?.email"
-              :phone="getBookingData?.bookedFor?.telefonNumber"
-              :organisation="bookedForOrganisation"
+            <icon-information
+              :icon="mdiEmailOutline"
+              :text="getBookingData?.bookedFor?.email"
+              :href="`mailto:${getBookingData?.bookedFor?.email}`"
+              class="text-medium-emphasis"
+            />
+            <icon-information
+              v-if="getBookingData?.bookedFor?.telefonNumber"
+              :icon="mdiPhoneOutline"
+              :text="getBookingData?.bookedFor?.telefonNumber"
+              :href="`tel:${getBookingData?.bookedFor?.telefonNumber}`"
+              class="text-medium-emphasis"
+            />
+            <icon-information
+              v-if="bookedForOrganisation"
+              :icon="mdiDomain"
+              :text="bookedForOrganisation"
+              class="text-medium-emphasis"
             />
           </details-card>
         </div>
@@ -145,10 +159,24 @@
             "
             :icon="mdiAccountOutline"
           >
-            <contact-info
-              :email="getBookingData?.bookedBy?.email"
-              :phone="getBookingData?.bookedBy?.telefonNumber"
-              :organisation="getBookingData?.organisationUnit"
+            <icon-information
+              :icon="mdiEmailOutline"
+              :text="getBookingData?.bookedBy?.email"
+              :href="`mailto:${getBookingData?.bookedBy?.email}`"
+              class="text-medium-emphasis"
+            />
+            <icon-information
+              v-if="getBookingData?.bookedBy?.telefonNumber"
+              :icon="mdiPhoneOutline"
+              :text="getBookingData?.bookedBy?.telefonNumber"
+              :href="`tel:${getBookingData?.bookedBy?.telefonNumber}`"
+              class="text-medium-emphasis"
+            />
+            <icon-information
+              v-if="getBookingData?.organisationUnit"
+              :icon="mdiDomain"
+              :text="getBookingData?.organisationUnit"
+              class="text-medium-emphasis"
             />
           </details-card>
         </div>
@@ -254,10 +282,13 @@ import {
   mdiArrowLeft,
   mdiCalendarRangeOutline,
   mdiCalendarSyncOutline,
+  mdiDomain,
   mdiDoor,
+  mdiEmailOutline,
   mdiFileDocumentAlertOutline,
   mdiFileDocumentOutline,
   mdiPencil,
+  mdiPhoneOutline,
   mdiSofaSingleOutline,
 } from "@mdi/js";
 import { RRule } from "rrule";
@@ -278,7 +309,7 @@ import { useGetBookingOld } from "@/composables/api/useBookingsApi.ts";
 import { useIsPrivileged } from "@/composables/useIsPrivileged.ts";
 import { rruleDeLanguage, rruleGetText } from "@/plugins/i18n.ts";
 import { ROUTES } from "@/types/Routes.ts";
-import ContactInfo from "@/components/booking/ContactInfo.vue";
+import IconInformation from "@/components/common/IconInformation.vue";
 
 const { t } = useI18n();
 
