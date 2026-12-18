@@ -71,9 +71,7 @@ export function useIsBookingEditable(
     return evaluateIsEditable;
   }
 
-  const bookingRef = toValue(booking);
-
-  return computed(() => evaluateIsEditable(bookingRef));
+  return computed(() => evaluateIsEditable(toValue(booking)));
 }
 
 export function useBookingStatusConfig(
