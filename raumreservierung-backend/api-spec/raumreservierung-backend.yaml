@@ -1722,6 +1722,9 @@ components:
         pictureId:
           type: string
           format: uuid
+        capacity:
+          type: integer
+          format: int32
     SeatingType:
       type: object
       properties:
