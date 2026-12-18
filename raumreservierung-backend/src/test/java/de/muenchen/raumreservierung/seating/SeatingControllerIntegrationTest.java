@@ -20,6 +20,7 @@ import de.muenchen.raumreservierung.person.PersonRepository;
 import de.muenchen.raumreservierung.person.domain.InternalPerson;
 import de.muenchen.raumreservierung.room.Room;
 import de.muenchen.raumreservierung.room.RoomRepository;
+import de.muenchen.raumreservierung.room.RoomSeatingCapacity;
 import de.muenchen.raumreservierung.security.Roles;
 import java.time.OffsetDateTime;
 import java.util.stream.Stream;
@@ -104,6 +105,14 @@ public class SeatingControllerIntegrationTest {
         mockRoom.setNumber("100");
         mockRoom.setActive(true);
         mockRoom.setCapacity(100);
+
+        RoomSeatingCapacity roomSeatingCapacity = new RoomSeatingCapacity();
+        roomSeatingCapacity.setRoom(mockRoom);
+        roomSeatingCapacity.setSeatingType(mockSeatingType);
+        roomSeatingCapacity.setCapacity(10);
+
+        mockRoom.getRoomSeatingCapacities().add(roomSeatingCapacity);
+
         mockRoom = roomRepository.save(mockRoom);
 
         mockSeatingType = new SeatingType();

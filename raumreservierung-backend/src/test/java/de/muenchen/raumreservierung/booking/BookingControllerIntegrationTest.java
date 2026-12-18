@@ -136,20 +136,6 @@ public class BookingControllerIntegrationTest {
         mockExternalPerson.setLastModified(LocalDate.now());
         mockExternalPerson = personRepository.save(mockExternalPerson);
 
-        mockRoom = new Room();
-        mockRoom.setName("TEST_ROOM_NAME");
-        mockRoom.setNumber("100");
-        mockRoom.setActive(true);
-        mockRoom.setCapacity(100);
-        mockRoom = roomRepository.save(mockRoom);
-
-        mockRoomInactive = new Room();
-        mockRoomInactive.setName("TEST_ROOM_NAME_2");
-        mockRoomInactive.setNumber("200");
-        mockRoomInactive.setActive(false);
-        mockRoomInactive.setCapacity(200);
-        mockRoomInactive = roomRepository.save(mockRoomInactive);
-
         mockSeatingType1 = new SeatingType();
         mockSeatingType1.setName("TEST_SEATING");
         mockSeatingType1.setActive(true);
@@ -160,13 +146,29 @@ public class BookingControllerIntegrationTest {
         mockSeatingType2.setActive(true);
         mockSeatingType2 = seatingRepository.save(mockSeatingType2);
 
+        mockRoom = new Room();
+        mockRoom.setName("TEST_ROOM_NAME");
+        mockRoom.setNumber("100");
+        mockRoom.setActive(true);
+        mockRoom.setCapacity(100);
         RoomSeatingCapacity mockRoomSeatingCapacity = new RoomSeatingCapacity();
         mockRoomSeatingCapacity.setRoom(mockRoom);
         mockRoomSeatingCapacity.setSeatingType(mockSeatingType1);
         mockRoomSeatingCapacity.setCapacity(5);
-
-        mockRoom.setRoomSeatingCapacities(Set.of(mockRoomSeatingCapacity));
+        mockRoom.getRoomSeatingCapacities().add(mockRoomSeatingCapacity);
         mockRoom = roomRepository.save(mockRoom);
+
+        mockRoomInactive = new Room();
+        mockRoomInactive.setName("TEST_ROOM_NAME_2");
+        mockRoomInactive.setNumber("200");
+        mockRoomInactive.setActive(false);
+        mockRoomInactive.setCapacity(200);
+        RoomSeatingCapacity mockRoomSeatingCapacity2 = new RoomSeatingCapacity();
+        mockRoomSeatingCapacity.setRoom(mockRoomInactive);
+        mockRoomSeatingCapacity.setSeatingType(mockSeatingType2);
+        mockRoomSeatingCapacity.setCapacity(5);
+        mockRoomInactive.getRoomSeatingCapacities().add(mockRoomSeatingCapacity2);
+        mockRoomInactive = roomRepository.save(mockRoomInactive);
 
         mockBooking = new Booking();
         mockBooking.setTitle("TEST_BOOKING_TITLE");
