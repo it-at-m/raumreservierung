@@ -153,7 +153,6 @@
                     })
                   ),
                 ]"
-
                 :initial-seating-type-id="getBookingData.seatingType?.id"
               />
             </v-col>
