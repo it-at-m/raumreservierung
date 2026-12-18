@@ -28,7 +28,7 @@
       "apptEndAfterOccupancy": "Veranstaltungsende nach Terminende",
       "invalidEmail": "Die E-Mail Adresse ist nicht valide",
       "invalidTelefonNumber": "Diese Telefonnummer ist nicht valide",
-      "minRoomCapacityError": "Es muss mindestens eine Bestuhlungsart hinterlegt werden.",
+      "minRoomCapacityError": "Es muss mindestens eine Bestuhlungsart hinterlegt werden."
     },
     "format": {
       "idFormat": "#{id}",

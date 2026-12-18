@@ -10,7 +10,9 @@
         :subtitle="t('domain.seatingType.header')"
         :loading="getAllSeatingTypesLoading"
         class="w-100"
-        :class="{ 'card-form--error': !isValid.value }"
+        :class="{
+          'card-form--error': isValid.value !== null && !isValid.value,
+        }"
       >
         <template #text>
           <v-list density="compact">
