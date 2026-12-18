@@ -75,7 +75,7 @@ public class WeekScheduleService {
         final OffsetDateTime rangeEnd = startOfDay(mondayOfWeek.plusWeeks(1));
         final List<UUID> roomIds = rooms.stream().map(Room::getId).toList();
 
-        final AppointmentFilterDTO filter = new AppointmentFilterDTO(rangeStart, rangeEnd, null, roomIds);
+        final AppointmentFilterDTO filter = new AppointmentFilterDTO(rangeStart, rangeEnd, null, roomIds, false);
 
         return appointmentRepository.findAll(
                 AppointmentSpecificationBuilder.fromFilterWithStatusForOverlappingOccupancy(filter, BookingStatus.ORGANIZER_APPROVED),
