@@ -117,46 +117,35 @@
           <details-card
             :title="
               getBookingData?.bookedFor?.id === getBookingData?.bookedBy?.id
-                ? t('views.bookingDetailsView.bookedForBy')
-                : t('domain.booking.bookedFor')
+                ? t('views.bookingDetailsView.bookedForBy', {
+                    person: bookedForName,
+                  })
+                : t('domain.booking.bookedFor', { person: bookedForName })
             "
             :icon="mdiAccountOutline"
             :loading="getBookingLoading"
           >
             <contact-info
-              :name="
-                t('common.format.fullNameWithTitle', {
-                  title: t(
-                    `views.roomDetailsView.titlePrefix.${(getBookingData?.bookedFor?.title ?? ExternalPersonResponseDtoTitleEnum.NONE).toLowerCase()}`
-                  ),
-                  firstName: getBookingData?.bookedFor?.firstName,
-                  lastName: getBookingData?.bookedFor?.lastName,
-                })
-              "
               :email="getBookingData?.bookedFor?.email"
               :phone="getBookingData?.bookedFor?.telefonNumber"
               :organisation="bookedForOrganisation"
             />
           </details-card>
+        </div>
+        <div class="masonry-item w-100 d-inline-block mb-4">
           <details-card
             v-if="
               getBookingData?.bookedFor?.id !== getBookingData?.bookedBy?.id &&
               !getBookingLoading
             "
-            class="mt-4"
-            :title="t('views.bookingDetailsView.bookedBy')"
+            :title="
+              t('views.bookingDetailsView.bookedBy', {
+                person: bookedByName,
+              })
+            "
             :icon="mdiAccountOutline"
           >
             <contact-info
-              :name="
-                t('common.format.fullNameWithTitle', {
-                  title: t(
-                    `views.roomDetailsView.titlePrefix.${(getBookingData?.bookedBy?.title ?? ExternalPersonResponseDtoTitleEnum.NONE).toLowerCase()}`
-                  ),
-                  firstName: getBookingData?.bookedBy?.firstName,
-                  lastName: getBookingData?.bookedBy?.lastName,
-                })
-              "
               :email="getBookingData?.bookedBy?.email"
               :phone="getBookingData?.bookedBy?.telefonNumber"
               :organisation="getBookingData?.organisationUnit"
@@ -400,6 +389,26 @@ const bookedForOrganisation = computed(() => {
     ? person.organisationUnit
     : person.company;
 });
+
+const formatPersonName = (person?: {
+  title?: string;
+  firstName?: string;
+  lastName?: string;
+}) =>
+  t("common.format.fullNameWithTitle", {
+    title: t(
+      `views.roomDetailsView.titlePrefix.${(person?.title ?? ExternalPersonResponseDtoTitleEnum.NONE).toLowerCase()}`
+    ),
+    firstName: person?.firstName,
+    lastName: person?.lastName,
+  });
+
+const bookedForName = computed(() =>
+  formatPersonName(getBookingData.value?.bookedFor)
+);
+const bookedByName = computed(() =>
+  formatPersonName(getBookingData.value?.bookedBy)
+);
 </script>
 
 <style scoped>

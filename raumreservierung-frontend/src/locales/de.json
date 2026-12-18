@@ -159,8 +159,8 @@
     "bookingDetailsView": {
       "header": "Buchungsdetails",
       "chosenSeatingType": "Gewählte Bestuhlung",
-      "bookedBy": "Gebucht von",
-      "bookedForBy": "Gebucht für/von",
+      "bookedBy": "Gebucht von {person}",
+      "bookedForBy": "Gebucht für/von {person}",
       "seriesDate": "Serientermin",
       "notes": "Notizen",
       "internalNotes": "Interne Notizen",
@@ -280,7 +280,7 @@
         "free": "Frei",
         "service": "Service"
       },
-      "bookedFor": "Gebucht für"
+      "bookedFor": "Gebucht für {person}"
     },
     "scheduleTemplate": {
       "date": "Datum",
