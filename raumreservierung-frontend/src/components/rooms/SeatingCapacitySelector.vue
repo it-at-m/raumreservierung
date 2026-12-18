@@ -1,79 +1,82 @@
 <template>
   <v-input
-      :model-value="modelValue"
-      :rules="rules"
-      hide-details="auto"
-      class="w-100 seating-capacity-input"
+    :model-value="modelValue"
+    :rules="rules"
+    hide-details="auto"
+    class="w-100 seating-capacity-input"
   >
     <template #default="{ isValid }">
-  <card-form
-    :subtitle="t('domain.seatingType.header')"
-    :loading="getAllSeatingTypesLoading"
-    class="w-100"
-    :class="{ 'card-form--error': !isValid.value }"
-  >
-    <template #text>
-
-        <v-list density="compact">
-          <v-list-item
-            v-for="seatCap in combinedSeatingTypesCapacities"
-            :key="seatCap.id"
-            class="mb-2"
-            rounded
-          >
-            <template #default>
-              <seating-capacity-editor
-                :model-value="seatCap"
-                :max-room-capacity="maxRoomCapacity"
-                :room-id="roomId"
-                :selectable-seating-types="filteredSeatingTypes"
-                @update:model-value="(el) => handleUpdate(el, seatCap.id)"
-                @delete="handleRemove"
-              />
-            </template>
-          </v-list-item>
-          <v-list-item
-            v-if="filteredSeatingTypes && filteredSeatingTypes.length > 0"
-          >
-            <template #default>
-              <seating-capacity-editor
-                :model-value="newSeatCap"
-                :max-room-capacity="maxRoomCapacity"
-                :room-id="roomId"
-                :selectable-seating-types="filteredSeatingTypes"
-                @update:model-value="(el) => handleUpdate(el, undefined)"
-              />
-            </template>
-          </v-list-item>
-        </v-list>
-    </template>
-    <template #actions>
-      <div class="w-100 d-flex justify-end">
-        <v-dialog persistent>
-          <template #activator="{ props: activatorProps }">
-            <base-button
-              v-bind="activatorProps"
-              class="mb-2 mr-2"
-              secondary
-              :prepend-icon="mdiPlus"
-              :text="
-                t('generics.add', { domain: t('domain.seatingType.header') })
-              "
-            />
-          </template>
-          <template #default="{ isActive }">
-            <room-resource-management-card
-              :item-list="seatingTypes"
-              :loading="getAllSeatingTypesLoading || createSeatingTypeLoading"
-              :domain="t('domain.seatingType.header')"
-              @close="isActive.value = false"
-              @create="handleCreate"
-            />
-          </template>
-        </v-dialog>
-      </div>
-    </template>
-  </card-form>
+      <card-form
+        :subtitle="t('domain.seatingType.header')"
+        :loading="getAllSeatingTypesLoading"
+        class="w-100"
+        :class="{ 'card-form--error': !isValid.value }"
+      >
+        <template #text>
+          <v-list density="compact">
+            <v-list-item
+              v-for="seatCap in combinedSeatingTypesCapacities"
+              :key="seatCap.id"
+              class="mb-2"
+              rounded
+            >
+              <template #default>
+                <seating-capacity-editor
+                  :model-value="seatCap"
+                  :max-room-capacity="maxRoomCapacity"
+                  :room-id="roomId"
+                  :selectable-seating-types="filteredSeatingTypes"
+                  @update:model-value="(el) => handleUpdate(el, seatCap.id)"
+                  @delete="handleRemove"
+                />
+              </template>
+            </v-list-item>
+            <v-list-item
+              v-if="filteredSeatingTypes && filteredSeatingTypes.length > 0"
+            >
+              <template #default>
+                <seating-capacity-editor
+                  :model-value="newSeatCap"
+                  :max-room-capacity="maxRoomCapacity"
+                  :room-id="roomId"
+                  :selectable-seating-types="filteredSeatingTypes"
+                  @update:model-value="(el) => handleUpdate(el, undefined)"
+                />
+              </template>
+            </v-list-item>
+          </v-list>
+        </template>
+        <template #actions>
+          <div class="w-100 d-flex justify-end">
+            <v-dialog persistent>
+              <template #activator="{ props: activatorProps }">
+                <base-button
+                  v-bind="activatorProps"
+                  class="mb-2 mr-2"
+                  secondary
+                  :prepend-icon="mdiPlus"
+                  :text="
+                    t('generics.add', {
+                      domain: t('domain.seatingType.header'),
+                    })
+                  "
+                />
+              </template>
+              <template #default="{ isActive }">
+                <room-resource-management-card
+                  :item-list="seatingTypes"
+                  :loading="
+                    getAllSeatingTypesLoading || createSeatingTypeLoading
+                  "
+                  :domain="t('domain.seatingType.header')"
+                  @close="isActive.value = false"
+                  @create="handleCreate"
+                />
+              </template>
+            </v-dialog>
+          </div>
+        </template>
+      </card-form>
     </template>
   </v-input>
 </template>
