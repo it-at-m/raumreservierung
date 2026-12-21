@@ -1,7 +1,6 @@
 package de.muenchen.raumreservierung.booking;
 
 import static de.muenchen.raumreservierung.common.ExceptionMessageConstants.MSG_NOT_FOUND;
-import static de.muenchen.raumreservierung.common.ExceptionMessageConstants.MSG_UNAUTHORIZED_ACTION;
 
 import de.muenchen.raumreservierung.appointment.Appointment;
 import de.muenchen.raumreservierung.appointment.AppointmentService;
@@ -55,7 +54,7 @@ public class BookingService {
     @PreAuthorize(Authorities.BOOKING_SELF)
     public Booking getById(final UUID bookingId) {
         final Booking booking = getSanitizedBooking(bookingId);
-        checkAuthorityOrThrowException(booking, Roles.LESEBERECHTIGT);
+        bookingValidationService.checkAuthorityOrOwnershipOrThrowException(booking, Roles.LESEBERECHTIGT);
 
         return booking;
     }
@@ -129,17 +128,7 @@ public class BookingService {
         final Booking existingBooking = getEntityOrThrowException(bookingId);
         final BookingStatus oldStatus = existingBooking.getStatus();
         bookingValidationService.validateBookingStatusTransitionOrThrowException(existingBooking, bookingUpdates);
-        if (isTerminalStatus(bookingUpdates.getStatus())) {
-            bookingValidationService.validateTerminalStatusOrThrowException(bookingUpdates, existingBooking);
-        } else {
-            handleStandardBookingUpdate(bookingUpdates, existingBooking);
-        }
-
-        updateBookingAppointments(existingBooking, bookingUpdates);
-
-        // an update can never change bookedBy and organisationUnit
-        bookingUpdates.setBookedBy(existingBooking.getBookedBy());
-        bookingUpdates.setOrganisationUnit(existingBooking.getOrganisationUnit());
+        applyBookingUpdate(existingBooking, bookingUpdates);
 
         saveAndDetach(existingBooking, bookingUpdates);
         log.debug("Updated booking with id {}", existingBooking.getId());
@@ -150,7 +139,7 @@ public class BookingService {
     @PreAuthorize(Authorities.BOOKING_SELF)
     public void deleteBooking(final UUID bookingId) {
         final Booking existingBooking = getEntityOrThrowException(bookingId);
-        checkAuthorityOrThrowException(existingBooking, Roles.TERMIN_ORGANISATOR);
+        bookingValidationService.checkAuthorityOrOwnershipOrThrowException(existingBooking, Roles.TERMIN_ORGANISATOR);
         log.debug("Deleted booking with id {}", bookingId);
         bookingRepository.deleteById(bookingId);
     }
@@ -174,33 +163,63 @@ public class BookingService {
         }
     }
 
-    private void checkAuthorityOrThrowException(final Booking booking, final String role) {
-        if (!bookingValidationService.validateBookingAuthority(booking, role)) {
-            throw new UnauthorizedActionException(MSG_UNAUTHORIZED_ACTION);
+    private void applyBookingUpdate(
+            final Booking existingBooking,
+            final Booking bookingUpdates) {
+
+        switch (bookingUpdates.getStatus()) {
+            case CANCELED -> applyCancelStatus(existingBooking, bookingUpdates);
+            case UNFEASIBLE -> applyUnfeasibleStatus(existingBooking, bookingUpdates);
+            default -> handleStandardBookingUpdate(existingBooking, bookingUpdates);
         }
+
+        // an update can never change bookedBy and organisationUnit
+        bookingUpdates.setBookedBy(existingBooking.getBookedBy());
+        bookingUpdates.setOrganisationUnit(existingBooking.getOrganisationUnit());
+
     }
 
-    private boolean isTerminalStatus(final BookingStatus status) {
-        return status == BookingStatus.CANCELED || status == BookingStatus.UNFEASIBLE;
+    private void applyCancelStatus(
+            final Booking existingBooking,
+            final Booking bookingUpdates) {
+
+        bookingValidationService.checkOwnershipOrThrowException(existingBooking);
+
+        bookingUpdates.updateFrom(existingBooking);
+        bookingUpdates.setStatus(BookingStatus.CANCELED);
     }
 
-    private void handleStandardBookingUpdate(final Booking bookingUpdates, final Booking existingBooking) {
-        validateAndAuthorizeUpdate(bookingUpdates, existingBooking);
+    private void applyUnfeasibleStatus(
+            final Booking existingBooking,
+            final Booking bookingUpdates) {
+
+        bookingValidationService.checkAuthorityOrThrowException(Roles.RAUM_BUCHUNG);
+
+        final String reason = bookingUpdates.getReasonForStatusChange();
+
+        bookingUpdates.updateFrom(existingBooking);
+
+        bookingUpdates.setStatus(BookingStatus.UNFEASIBLE);
+        bookingUpdates.setReasonForStatusChange(reason);
+    }
+
+    private void handleStandardBookingUpdate(final Booking existingBooking, final Booking bookingUpdates) {
+        validateAndAuthorizeUpdate(existingBooking, bookingUpdates);
         applyOrganizerAuthorityRules(bookingUpdates, existingBooking.getBookingType(), existingBooking.getInternalNotes());
-        applyAutomaticStatusChangesIfApplicable(bookingUpdates, existingBooking);
+        applyAutomaticStatusChangesIfApplicable(existingBooking, bookingUpdates);
         updateBookingAppointments(existingBooking, bookingUpdates);
     }
 
     /**
      * Validates the booking update and checks that the current user is authorized to perform it.
      *
-     * @param bookingUpdates  booking data with the requested changes
      * @param existingBooking existing booking to be updated
+     * @param bookingUpdates  booking data with the requested changes
      * @throws RuntimeException if validation fails or the user lacks the required authority
      */
-    private void validateAndAuthorizeUpdate(final Booking bookingUpdates, final Booking existingBooking) {
-        bookingValidationService.bookingIsValidOrThrowException(bookingUpdates, existingBooking);
-        checkAuthorityOrThrowException(existingBooking, Roles.TERMIN_ORGANISATOR);
+    private void validateAndAuthorizeUpdate(final Booking existingBooking, final Booking bookingUpdates) {
+        bookingValidationService.bookingIsValidOrThrowException(existingBooking, bookingUpdates);
+        bookingValidationService.checkAuthorityOrOwnershipOrThrowException(existingBooking, Roles.TERMIN_ORGANISATOR);
     }
 
     /**
@@ -208,10 +227,10 @@ public class BookingService {
      * appointment, or service has changed, provided the user does not hold the role
      * {@link Roles#TERMIN_ORGANISATOR} or higher.
      *
-     * @param bookingUpdates  the updated booking containing the requested changes
      * @param existingBooking the current booking
+     * @param bookingUpdates  the updated booking containing the requested changes
      */
-    private void applyAutomaticStatusChangesIfApplicable(final Booking bookingUpdates, final Booking existingBooking) {
+    private void applyAutomaticStatusChangesIfApplicable(final Booking existingBooking, final Booking bookingUpdates) {
         if (bookingValidationService.isObligedToAutomaticStatusChange(existingBooking)
                 && needForAutomaticStatusChange(existingBooking, bookingUpdates)) {
             bookingUpdates.setStatus(BookingStatus.ROOM_CHANGED);

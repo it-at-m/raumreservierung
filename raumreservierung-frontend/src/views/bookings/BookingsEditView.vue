@@ -141,9 +141,12 @@
             >
               <seating-type-selector
                 v-model="bookingData.seatingTypeId"
-                :allowed-ids="currentRoomSeatingTypeIds"
+                :available-seating-capacities="
+                  currentRoom?.roomSeatingCapacities
+                "
                 :info-max-capacity="currentRoomSeatingTypeLimit"
                 :loading="createBookingLoading || updateBookingLoading"
+                :initial-seating-type-id="getBookingData.seatingType?.id"
               />
             </v-col>
             <v-col
@@ -205,7 +208,7 @@
                 <v-row>
                   <v-col
                     cols="12"
-                    md="6"
+                    md
                   >
                     <person-select
                       v-model="bookedFor"
@@ -213,8 +216,9 @@
                     />
                   </v-col>
                   <v-col
+                    v-if="canAddExternalBookedFor"
                     cols="12"
-                    md="6"
+                    md
                   >
                     <person-select
                       v-model="bookedFor"
@@ -468,6 +472,8 @@ const { isLoading: getRoomLoading, data: roomReqData } =
   useGetRoom(roomIdToFetch);
 
 const isBookingEditable = useIsBookingEditable(bookingData);
+
+const canAddExternalBookedFor = useIsPrivileged("users:read");
 
 watch(
   () => roomReqData.value?.id,
