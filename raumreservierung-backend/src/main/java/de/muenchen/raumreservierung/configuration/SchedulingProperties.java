@@ -14,4 +14,8 @@ public class SchedulingProperties {
 
     @NotNull private String extPersonCleanup;
 
+    @NotNull private int maxBookingAgeMonths;
+
+    @NotNull private String bookingCleanup;
+
 }
