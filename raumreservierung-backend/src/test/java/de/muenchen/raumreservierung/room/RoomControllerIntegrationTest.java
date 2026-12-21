@@ -260,9 +260,9 @@ class RoomControllerIntegrationTest {
                 RoomListResponseDTO[].class);
 
         List<RoomListResponseDTO> expectedRooms = List.of(
-                new RoomListResponseDTO(createResponse1.getBody().id(), request.name(), request.number(), request.isActive(), null),
-                new RoomListResponseDTO(createResponse2.getBody().id(), request2.name(), request2.number(), request2.isActive(), null),
-                new RoomListResponseDTO(createResponse3.getBody().id(), request3.name(), request3.number(), request3.isActive(), null));
+                new RoomListResponseDTO(createResponse1.getBody().id(), request.name(), request.number(), request.isActive(), null, 2000),
+                new RoomListResponseDTO(createResponse2.getBody().id(), request2.name(), request2.number(), request2.isActive(), null, 1000),
+                new RoomListResponseDTO(createResponse3.getBody().id(), request3.name(), request3.number(), request3.isActive(), null, 200));
         assertEquals(HttpStatus.OK, getResponse.getStatusCode());
 
         assertNotNull(getResponse.getBody());
@@ -293,7 +293,7 @@ class RoomControllerIntegrationTest {
                 RoomListResponseDTO[].class);
 
         List<RoomListResponseDTO> expectedRooms = List
-                .of(new RoomListResponseDTO(createResponse1.getBody().id(), request.name(), request.number(), request.isActive(), null));
+                .of(new RoomListResponseDTO(createResponse1.getBody().id(), request.name(), request.number(), request.isActive(), null, 2000));
         assertEquals(HttpStatus.OK, getResponse.getStatusCode());
 
         assertNotNull(getResponse.getBody());
@@ -324,7 +324,7 @@ class RoomControllerIntegrationTest {
                 RoomListResponseDTO[].class);
 
         List<RoomListResponseDTO> expectedRooms = List
-                .of(new RoomListResponseDTO(createResponse1.getBody().id(), request.name(), request.number(), request.isActive(), null));
+                .of(new RoomListResponseDTO(createResponse1.getBody().id(), request.name(), request.number(), request.isActive(), null, 2000));
         assertEquals(HttpStatus.OK, getResponse.getStatusCode());
 
         assertNotNull(getResponse.getBody());
@@ -355,8 +355,8 @@ class RoomControllerIntegrationTest {
                 RoomListResponseDTO[].class);
 
         List<RoomListResponseDTO> expectedRooms = List.of(
-                new RoomListResponseDTO(createResponse1.getBody().id(), request.name(), request.number(), request.isActive(), null),
-                new RoomListResponseDTO(createResponse2.getBody().id(), request2Inactive.name(), request2Inactive.number(), request2Inactive.isActive(), null));
+                new RoomListResponseDTO(createResponse1.getBody().id(), request.name(), request.number(), request.isActive(), null, 2000),
+                new RoomListResponseDTO(createResponse2.getBody().id(), request2Inactive.name(), request2Inactive.number(), request2Inactive.isActive(), null, 1000));
         assertEquals(HttpStatus.OK, getResponse.getStatusCode());
 
         assertNotNull(getResponse.getBody());
