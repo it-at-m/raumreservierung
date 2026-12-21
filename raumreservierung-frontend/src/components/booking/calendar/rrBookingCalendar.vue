@@ -166,7 +166,7 @@ const { data: appointments, refetch: resetAppointments } = useGetAppointments(
       roomIds: displayedRooms
         .map((roomData) => roomData.id)
         .filter((id) => id !== undefined),
-      size: 20,
+      size: 150,
     };
   }
 );
