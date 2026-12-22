@@ -31,14 +31,16 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @Slf4j
 @RequiredArgsConstructor
-@SuppressWarnings({ "PMD.CommentDefaultAccessModifier" })
+@SuppressWarnings({"PMD.CommentDefaultAccessModifier"})
 public class AppointmentService {
     private final AppointmentRepository appointmentRepository;
     private final ApplicationEventPublisher publisher;
 
     @PreAuthorize(Authorities.APPOINTMENT_SELF)
     public Page<Appointment> getAppointmentsByPageableAndFilter(final Pageable pageable, @Valid final AppointmentFilterDTO appointmentFilterDTO) {
-        final Specification<Appointment> appointmentSpecification = AppointmentSpecificationBuilder.fromFilter(appointmentFilterDTO);
+        final Specification<Appointment> appointmentSpecification = appointmentFilterDTO.overlapping() ?
+                AppointmentSpecificationBuilder.fromFilterForOverlappingOccupancy(appointmentFilterDTO) :
+                AppointmentSpecificationBuilder.fromFilter(appointmentFilterDTO);
         final Page<Appointment> filteredAppointments = appointmentRepository.findAll(appointmentSpecification, pageable);
         log.debug("Found {} bookings", filteredAppointments.getTotalElements());
         return filteredAppointments;

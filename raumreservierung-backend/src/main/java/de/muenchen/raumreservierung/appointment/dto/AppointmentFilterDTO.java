@@ -12,5 +12,12 @@ public record AppointmentFilterDTO(
         @NotNull OffsetDateTime startDate,
         @NotNull OffsetDateTime endDate,
         UUID bookingId,
-        @Parameter(hidden = true) List<UUID> roomIds) {
+        @Parameter(hidden = true) List<UUID> roomIds,
+        Boolean overlapping) {
+
+    public AppointmentFilterDTO {
+        if (overlapping == null) {
+            overlapping = false;
+        }
+    }
 }
