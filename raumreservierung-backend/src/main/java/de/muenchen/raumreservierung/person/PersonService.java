@@ -197,8 +197,10 @@ public class PersonService {
             return 0;
         }
 
-        externalPersonRepository.deleteAllInBatch(inactiveExternalPersons);
-
+        inactiveExternalPersons.forEach(p ->{
+            //noinspection SpringSecurityMethodCallsInspection
+            this.deletePerson(p.getId());
+        });
         return inactiveExternalPersons.size();
     }
 }

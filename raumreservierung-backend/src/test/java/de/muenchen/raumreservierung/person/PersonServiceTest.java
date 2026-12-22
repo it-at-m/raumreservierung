@@ -4,7 +4,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.AssertionsForClassTypes.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -47,12 +46,21 @@ class PersonServiceTest {
     void shouldDeleteInactiveExternalPersonsAndReturnCount() {
         int monthsOld = 6;
 
-        ExternalPerson person1 = new ExternalPerson();
-        ExternalPerson person2 = new ExternalPerson();
-        List<ExternalPerson> inactivePersons = List.of(person1, person2);
+        UUID personId1 = UUID.randomUUID();
+        UUID personId2 = UUID.randomUUID();
 
+        ExternalPerson person1 = new ExternalPerson();
+        person1.setId(personId1);
+
+        ExternalPerson person2 = new ExternalPerson();
+        person2.setId(personId2);
+
+        List<ExternalPerson> inactivePersons = List.of(person1, person2);
         when(externalPersonRepository.findByLastModifiedBefore(any(LocalDate.class)))
                 .thenReturn(inactivePersons);
+
+        when(personRepository.findById(personId1)).thenReturn(Optional.of(person1));
+        when(personRepository.findById(personId2)).thenReturn(Optional.of(person2));
 
         int deletedCount = personService.deleteExternalPersonsOlderThan(monthsOld);
 
@@ -63,7 +71,11 @@ class PersonServiceTest {
         LocalDate expectedDate = LocalDate.now().minusMonths(monthsOld);
         assertThat(capturedDate).isEqualTo(expectedDate);
 
-        verify(externalPersonRepository, times(1)).deleteAllInBatch(inactivePersons);
+        verify(personRepository).deleteById(personId1);
+        verify(personRepository).deleteById(personId2);
+
+        verify(eventPublisher).publishEvent(new PersonDeleteEvent(personId1));
+        verify(eventPublisher).publishEvent(new PersonDeleteEvent(personId2));
     }
 
     @Test
