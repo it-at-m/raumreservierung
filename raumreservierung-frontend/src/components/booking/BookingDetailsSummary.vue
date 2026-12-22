@@ -118,14 +118,14 @@
       </v-row>
     </v-card-text>
     <v-divider />
-    <v-card-actions>
+    <v-card-actions v-if="authorizedOrOwnBooking">
       <v-row
         justify="space-between"
         class="ma-1"
       >
         <v-col cols="auto">
           <base-button
-            v-if="isBookingEditable"
+            v-if="isBookingEditable && canEditAllBookings"
             color="statusCanceled"
             :disabled="loading"
             :prepend-icon="mdiCalendarRemoveOutline"
@@ -145,7 +145,9 @@
             :disabled="loading"
             @click="
               router.push({
-                name: ROUTES.BOOKINGS_EDIT,
+                name: isOwnBooking
+                  ? ROUTES.MY_BOOKINGS_EDIT
+                  : ROUTES.BOOKINGS_EDIT,
                 params: { id: booking?.id },
               })
             "
@@ -238,15 +240,18 @@ import { useRouter } from "vue-router";
 import BaseButton from "@/components/common/buttons/BaseButton.vue";
 import IconInformation from "@/components/common/IconInformation.vue";
 import { useIsBookingEditable } from "@/composables/useBookingStatus.ts";
-import { useHasRole } from "@/composables/useIsPrivileged.ts";
+import { useHasRole, useIsPrivileged } from "@/composables/useIsPrivileged.ts";
 import { ROUTES } from "@/types/Routes.ts";
 import { toDateString, toTimeString } from "@/util/formatter.ts";
 import { computed } from "vue";
 import { useCalendarBookingColor } from "@/composables/calendar/useCalendarBookingColor.ts";
+import { useUserStore } from "@/stores/user.ts";
 
 const { t } = useI18n();
 
 const router = useRouter();
+
+const userStore = useUserStore();
 
 const {
   booking,
@@ -264,7 +269,18 @@ const isRA = useHasRole("raumadmin");
 
 const isBookingEditable = useIsBookingEditable(() => booking);
 
+const canEditAllBookings = useIsPrivileged("bookings:manage");
+
 const { resolveCalendarColor } = useCalendarBookingColor();
+
+const isOwnBooking = computed(
+  () =>
+    booking?.bookedFor.email === userStore.user.email ||
+    booking?.bookedBy.email === userStore.user.email
+);
+
+const authorizedOrOwnBooking =
+  canEditAllBookings.value || (isBookingEditable.value && isOwnBooking.value);
 
 const emit = defineEmits<{
   statusAction: [newStatus: BookingStatusDTOCurrentStatusEnum];
