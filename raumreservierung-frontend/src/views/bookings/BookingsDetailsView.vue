@@ -116,26 +116,68 @@
         <div class="masonry-item w-100 d-inline-block mb-4">
           <details-card
             :title="
-              t('views.bookingDetailsView.bookedFor', {
-                firstName: getBookingData?.bookedFor?.firstName,
-                lastName: getBookingData?.bookedFor?.lastName,
-              })
+              getBookingData?.bookedFor?.id === getBookingData?.bookedBy?.id
+                ? t('views.bookingDetailsView.bookedForBy', {
+                    person: bookedForName,
+                  })
+                : t('domain.booking.bookedFor', { person: bookedForName })
             "
-            :subtitle="bookedByComputed"
             :icon="mdiAccountOutline"
             :loading="getBookingLoading"
           >
-            <div
+            <icon-information
+              :icon="mdiEmailOutline"
+              :text="getBookingData?.bookedFor?.email"
+              :href="`mailto:${getBookingData?.bookedFor?.email}`"
+              class="text-medium-emphasis"
+            />
+            <icon-information
+              v-if="getBookingData?.bookedFor?.telefonNumber"
+              :icon="mdiPhoneOutline"
+              :text="getBookingData?.bookedFor?.telefonNumber"
+              :href="`tel:${getBookingData?.bookedFor?.telefonNumber}`"
+              class="text-medium-emphasis"
+            />
+            <icon-information
+              v-if="bookedForOrganisation"
+              :icon="mdiDomain"
+              :text="bookedForOrganisation"
+              class="text-medium-emphasis"
+            />
+          </details-card>
+        </div>
+        <div class="masonry-item w-100 d-inline-block mb-4">
+          <details-card
+            v-if="
+              getBookingData?.bookedFor?.id !== getBookingData?.bookedBy?.id &&
+              !getBookingLoading
+            "
+            :title="
+              t('views.bookingDetailsView.bookedBy', {
+                person: bookedByName,
+              })
+            "
+            :icon="mdiAccountOutline"
+          >
+            <icon-information
+              :icon="mdiEmailOutline"
+              :text="getBookingData?.bookedBy?.email"
+              :href="`mailto:${getBookingData?.bookedBy?.email}`"
+              class="text-medium-emphasis"
+            />
+            <icon-information
+              v-if="getBookingData?.bookedBy?.telefonNumber"
+              :icon="mdiPhoneOutline"
+              :text="getBookingData?.bookedBy?.telefonNumber"
+              :href="`tel:${getBookingData?.bookedBy?.telefonNumber}`"
+              class="text-medium-emphasis"
+            />
+            <icon-information
               v-if="getBookingData?.organisationUnit"
-              class="text-medium-emphasis d-flex align-center"
-            >
-              <v-icon
-                :icon="mdiDomain"
-                size="small"
-                class="mr-2"
-              />
-              {{ getBookingData.organisationUnit }}
-            </div>
+              :icon="mdiDomain"
+              :text="getBookingData?.organisationUnit"
+              class="text-medium-emphasis"
+            />
           </details-card>
         </div>
         <div
@@ -228,7 +270,11 @@
 </template>
 
 <script setup lang="ts">
-import type { AppointmentDetailsResponseDTO } from "@/api/raumreservierung-backend";
+import {
+  type AppointmentDetailsResponseDTO,
+  ExternalPersonResponseDtoTitleEnum,
+  InternalPersonRequestDtoTypeEnum,
+} from "@/api/raumreservierung-backend";
 import type { InfiniteScrollLoad } from "@/types/InfiniteScroll.ts";
 
 import {
@@ -238,9 +284,11 @@ import {
   mdiCalendarSyncOutline,
   mdiDomain,
   mdiDoor,
+  mdiEmailOutline,
   mdiFileDocumentAlertOutline,
   mdiFileDocumentOutline,
   mdiPencil,
+  mdiPhoneOutline,
   mdiSofaSingleOutline,
 } from "@mdi/js";
 import { RRule } from "rrule";
@@ -261,6 +309,7 @@ import { useGetBookingOld } from "@/composables/api/useBookingsApi.ts";
 import { useIsPrivileged } from "@/composables/useIsPrivileged.ts";
 import { rruleDeLanguage, rruleGetText } from "@/plugins/i18n.ts";
 import { ROUTES } from "@/types/Routes.ts";
+import IconInformation from "@/components/common/IconInformation.vue";
 
 const { t } = useI18n();
 
@@ -274,8 +323,6 @@ const bookingId = computed(() => (route.params.id as string) || undefined);
 const appointments = ref<AppointmentDetailsResponseDTO[]>([]);
 const nextAppointmentPage = ref<number>(0);
 const totalPages = ref<number>(1);
-
-const canViewBookedBy = useIsPrivileged("bookings:read");
 
 const {
   call: getBooking,
@@ -347,16 +394,6 @@ const loadAppointmentPage = async (event: InfiniteScrollLoad) => {
   }
 };
 
-const bookedByComputed = computed(() => {
-  return !canViewBookedBy.value ||
-    getBookingData?.value?.bookedBy?.id === getBookingData?.value?.bookedFor?.id
-    ? undefined
-    : t("views.bookingDetailsView.bookedBy", {
-        firstName: getBookingData?.value?.bookedBy?.firstName,
-        lastName: getBookingData?.value?.bookedBy?.lastName,
-      });
-});
-
 const computedRRule = computed(() => {
   if (getBookingData?.value?.recurringRule) {
     const rrule = RRule.fromString(getBookingData.value.recurringRule);
@@ -373,6 +410,36 @@ const isCanceledOrUnfeasible = computed(() => {
       status.currentStatus === BookingStatusDTOCurrentStatusEnum.UNFEASIBLE)
   );
 });
+
+const bookedForOrganisation = computed(() => {
+  const person = getBookingData.value?.bookedFor;
+  if (!person) {
+    return undefined;
+  }
+  return person.type === InternalPersonRequestDtoTypeEnum.INTERNAL
+    ? person.organisationUnit
+    : person.company;
+});
+
+const formatPersonName = (person?: {
+  title?: string;
+  firstName?: string;
+  lastName?: string;
+}) =>
+  t("common.format.fullNameWithTitle", {
+    title: t(
+      `views.roomDetailsView.titlePrefix.${(person?.title ?? ExternalPersonResponseDtoTitleEnum.NONE).toLowerCase()}`
+    ),
+    firstName: person?.firstName,
+    lastName: person?.lastName,
+  });
+
+const bookedForName = computed(() =>
+  formatPersonName(getBookingData.value?.bookedFor)
+);
+const bookedByName = computed(() =>
+  formatPersonName(getBookingData.value?.bookedBy)
+);
 </script>
 
 <style scoped>
