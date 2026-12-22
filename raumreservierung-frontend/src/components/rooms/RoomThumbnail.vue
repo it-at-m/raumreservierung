@@ -20,6 +20,14 @@
           color="accent"
           :icon="mdiImage"
         />
+        <v-chip
+          class="position-absolute"
+          style="top: 8px; left: 8px"
+          variant="flat"
+          :prepend-icon="mdiAccountGroup"
+        >
+          {{ room.capacity }}
+        </v-chip>
       </div>
     </template>
     <template #actions>
@@ -31,7 +39,7 @@
 <script setup lang="ts">
 import type { RoomListResponseDTO } from "@/api/raumreservierung-backend";
 
-import { mdiImage } from "@mdi/js";
+import { mdiAccountGroup, mdiImage } from "@mdi/js";
 import { useObjectUrl } from "@vueuse/core";
 
 import { useGetFile } from "@/composables/api/useFileAttachmentApi.ts";
