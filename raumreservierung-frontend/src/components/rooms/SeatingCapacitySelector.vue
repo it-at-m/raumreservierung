@@ -1,69 +1,86 @@
 <template>
-  <card-form
-    :subtitle="t('domain.seatingType.header')"
-    :loading="getAllSeatingTypesLoading"
+  <v-input
+    :model-value="modelValue"
+    :rules="rules"
+    hide-details="auto"
+    class="w-100 seating-capacity-input"
   >
-    <template #text>
-      <v-list density="compact">
-        <v-list-item
-          v-for="seatCap in combinedSeatingTypesCapacities"
-          :key="seatCap.id"
-          class="mb-2"
-          rounded
-        >
-          <template #default>
-            <seating-capacity-editor
-              :model-value="seatCap"
-              :max-room-capacity="maxRoomCapacity"
-              :room-id="roomId"
-              :selectable-seating-types="filteredSeatingTypes"
-              @update:model-value="(el) => handleUpdate(el, seatCap.id)"
-              @delete="handleRemove"
-            />
-          </template>
-        </v-list-item>
-        <v-list-item
-          v-if="filteredSeatingTypes && filteredSeatingTypes.length > 0"
-        >
-          <template #default>
-            <seating-capacity-editor
-              :model-value="newSeatCap"
-              :max-room-capacity="maxRoomCapacity"
-              :room-id="roomId"
-              :selectable-seating-types="filteredSeatingTypes"
-              @update:model-value="(el) => handleUpdate(el, undefined)"
-            />
-          </template>
-        </v-list-item>
-      </v-list>
+    <template #default="{ isValid }">
+      <card-form
+        :subtitle="t('domain.seatingType.header')"
+        :loading="getAllSeatingTypesLoading"
+        class="w-100"
+        :class="{
+          'card-form--error': isValid.value !== null && !isValid.value,
+        }"
+      >
+        <template #text>
+          <v-list density="compact">
+            <v-list-item
+              v-for="seatCap in combinedSeatingTypesCapacities"
+              :key="seatCap.id"
+              class="mb-2"
+              rounded
+            >
+              <template #default>
+                <seating-capacity-editor
+                  :model-value="seatCap"
+                  :max-room-capacity="maxRoomCapacity"
+                  :room-id="roomId"
+                  :selectable-seating-types="filteredSeatingTypes"
+                  @update:model-value="(el) => handleUpdate(el, seatCap.id)"
+                  @delete="handleRemove"
+                />
+              </template>
+            </v-list-item>
+            <v-list-item
+              v-if="filteredSeatingTypes && filteredSeatingTypes.length > 0"
+            >
+              <template #default>
+                <seating-capacity-editor
+                  :model-value="newSeatCap"
+                  :max-room-capacity="maxRoomCapacity"
+                  :room-id="roomId"
+                  :selectable-seating-types="filteredSeatingTypes"
+                  @update:model-value="(el) => handleUpdate(el, undefined)"
+                />
+              </template>
+            </v-list-item>
+          </v-list>
+        </template>
+        <template #actions>
+          <div class="w-100 d-flex justify-end">
+            <v-dialog persistent>
+              <template #activator="{ props: activatorProps }">
+                <base-button
+                  v-bind="activatorProps"
+                  class="mb-2 mr-2"
+                  secondary
+                  :prepend-icon="mdiPlus"
+                  :text="
+                    t('generics.add', {
+                      domain: t('domain.seatingType.header'),
+                    })
+                  "
+                />
+              </template>
+              <template #default="{ isActive }">
+                <room-resource-management-card
+                  :item-list="seatingTypes"
+                  :loading="
+                    getAllSeatingTypesLoading || createSeatingTypeLoading
+                  "
+                  :domain="t('domain.seatingType.header')"
+                  @close="isActive.value = false"
+                  @create="handleCreate"
+                />
+              </template>
+            </v-dialog>
+          </div>
+        </template>
+      </card-form>
     </template>
-    <template #actions>
-      <div class="w-100 d-flex justify-end">
-        <v-dialog persistent>
-          <template #activator="{ props: activatorProps }">
-            <base-button
-              v-bind="activatorProps"
-              class="mb-2 mr-2"
-              secondary
-              :prepend-icon="mdiPlus"
-              :text="
-                t('generics.add', { domain: t('domain.seatingType.header') })
-              "
-            />
-          </template>
-          <template #default="{ isActive }">
-            <room-resource-management-card
-              :item-list="seatingTypes"
-              :loading="getAllSeatingTypesLoading || createSeatingTypeLoading"
-              :domain="t('domain.seatingType.header')"
-              @close="isActive.value = false"
-              @create="handleCreate"
-            />
-          </template>
-        </v-dialog>
-      </div>
-    </template>
-  </card-form>
+  </v-input>
 </template>
 
 <script setup lang="ts">
@@ -92,6 +109,7 @@ const newSeatCap = ref<SeatingTypeWithCapacity | undefined>();
 const { maxRoomCapacity = -1, roomId } = defineProps<{
   maxRoomCapacity?: number;
   roomId?: string;
+  rules?: Array<(value: SeatingCapacityRequestDTO[]) => boolean | string>;
 }>();
 
 const { data: seatingTypes, isPending: getAllSeatingTypesLoading } =
@@ -176,4 +194,30 @@ const handleCreate = async (newItemName: string) => {
 };
 </script>
 
-<style scoped></style>
+<style scoped>
+.seating-capacity-input :deep(.v-input__details) {
+  padding-inline-start: 16px;
+}
+
+.card-form--error {
+  outline: 1px solid rgb(var(--v-theme-error));
+  outline-offset: -1px;
+}
+
+.card-form--error :deep(.v-card-title),
+.card-form--error :deep(.v-card-subtitle),
+.card-form--error :deep(.card-form__title) {
+  color: rgb(var(--v-theme-error));
+}
+
+.card-form--error :deep(.v-field--variant-outlined .v-field__outline) {
+  --v-field-border-opacity: 1;
+  color: rgb(var(--v-theme-error));
+}
+.card-form--error :deep(.v-field__input::placeholder),
+.card-form--error :deep(.v-field__input input::placeholder),
+.card-form--error :deep(.v-field__input textarea::placeholder) {
+  color: rgb(var(--v-theme-error));
+  opacity: 1;
+}
+</style>

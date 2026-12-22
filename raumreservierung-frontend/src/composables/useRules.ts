@@ -1,4 +1,5 @@
 type RuleValue = string | number | null | undefined | unknown[];
+type ListRuleValue = unknown[];
 type FileRuleValue = File | File[] | null;
 
 export const useRules = () => ({
@@ -19,4 +20,7 @@ export const useRules = () => ({
     const file = Array.isArray(value) ? value[0] : value;
     return !file || file.size <= maxBytes || msg;
   },
+
+  minListLength: (min: number, msg: string) => (value: ListRuleValue) =>
+    !value || value.length >= min || msg,
 });

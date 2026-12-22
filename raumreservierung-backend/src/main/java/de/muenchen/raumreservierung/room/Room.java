@@ -14,6 +14,7 @@ import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.OneToOne;
+import jakarta.validation.constraints.Size;
 import java.io.Serial;
 import java.util.HashSet;
 import java.util.Optional;
@@ -59,7 +60,7 @@ public class Room extends BaseEntity {
     private WeekScheduleCategory weekScheduleCategory;
 
     @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true, mappedBy = "room")
-    private Set<RoomSeatingCapacity> roomSeatingCapacities = new HashSet<>();
+    @Size(min = 1) private Set<RoomSeatingCapacity> roomSeatingCapacities = new HashSet<>();
 
     @ManyToMany
     private Set<Equipment> equipment = new HashSet<>();

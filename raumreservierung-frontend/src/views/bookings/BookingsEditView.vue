@@ -146,6 +146,13 @@
                 "
                 :info-max-capacity="currentRoomSeatingTypeLimit"
                 :loading="createBookingLoading || updateBookingLoading"
+                :rules="[
+                  rules.required(
+                    t('common.rules.notEmpty', {
+                      field: t('domain.seatingType.header'),
+                    })
+                  ),
+                ]"
                 :initial-seating-type-id="getBookingData.seatingType?.id"
               />
             </v-col>
@@ -621,5 +628,3 @@ const bookingTypeOptions = Object.values(BookingRequestDTOBookingTypeEnum).map(
   })
 );
 </script>
-
-<style scoped></style>

@@ -293,6 +293,9 @@
               v-model="roomData.roomSeatingCapacities!"
               :max-room-capacity="roomData.capacity"
               :room-id="roomId"
+              :rules="[
+                rules.minListLength(1, t('common.rules.minRoomCapacityError')),
+              ]"
             />
           </v-col>
         </v-row>
