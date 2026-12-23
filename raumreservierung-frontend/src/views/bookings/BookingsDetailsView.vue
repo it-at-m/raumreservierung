@@ -8,18 +8,28 @@
       />
     </template>
     <template #headerActions>
-      <base-button
-        v-if="!isCanceledOrUnfeasible && (canEditBooking || isMyBooking)"
-        secondary
-        :append-icon="mdiPencil"
-        :text="t('common.edit')"
-        @click="
-          router.push({
-            name: isMyBooking ? ROUTES.MY_BOOKINGS_EDIT : ROUTES.BOOKINGS_EDIT,
-            params: { id: bookingId },
-          })
-        "
-      />
+      <div class="d-flex ga-2">
+        <base-button
+          v-if="canExportBookingHistory"
+          :append-icon="mdiHistory"
+          :text="t('views.bookingDetailsView.exportHistory')"
+          @click="redirectToDownload"
+        />
+        <base-button
+          v-if="!isCanceledOrUnfeasible && (canEditBooking || isMyBooking)"
+          secondary
+          :append-icon="mdiPencil"
+          :text="t('common.edit')"
+          @click="
+            router.push({
+              name: isMyBooking
+                ? ROUTES.MY_BOOKINGS_EDIT
+                : ROUTES.BOOKINGS_EDIT,
+              params: { id: bookingId },
+            })
+          "
+        />
+      </div>
     </template>
     <template #default>
       <v-sheet
@@ -228,7 +238,10 @@
 </template>
 
 <script setup lang="ts">
-import type { AppointmentDetailsResponseDTO } from "@/api/raumreservierung-backend";
+import {
+  type AppointmentDetailsResponseDTO,
+  ExportControllerApi,
+} from "@/api/raumreservierung-backend";
 import type { InfiniteScrollLoad } from "@/types/InfiniteScroll.ts";
 
 import {
@@ -240,6 +253,7 @@ import {
   mdiDoor,
   mdiFileDocumentAlertOutline,
   mdiFileDocumentOutline,
+  mdiHistory,
   mdiPencil,
   mdiSofaSingleOutline,
 } from "@mdi/js";
@@ -261,6 +275,8 @@ import { useGetBookingOld } from "@/composables/api/useBookingsApi.ts";
 import { useIsPrivileged } from "@/composables/useIsPrivileged.ts";
 import { rruleDeLanguage, rruleGetText } from "@/plugins/i18n.ts";
 import { ROUTES } from "@/types/Routes.ts";
+import { ApiFactory } from "@/util/apiFactory.ts";
+import { BASE_PATH } from "@/constants.ts";
 
 const { t } = useI18n();
 
@@ -288,6 +304,7 @@ const { call: getAppointmentPage, data: appointmentPage } =
   useGetAppointmentsOld();
 
 const canEditBooking = useIsPrivileged("bookings:manage");
+const canExportBookingHistory = useIsPrivileged("export:read");
 
 onMounted(async () => {
   if (bookingId.value) {
@@ -373,6 +390,24 @@ const isCanceledOrUnfeasible = computed(() => {
       status.currentStatus === BookingStatusDTOCurrentStatusEnum.UNFEASIBLE)
   );
 });
+
+const redirectToDownload = async () => {
+  if (!bookingId.value) {
+    throw new Error("Booking ID is required");
+  }
+  const exportApi = ApiFactory.getInstance(ExportControllerApi);
+
+  const requestOpts = await exportApi.exportBookingHistoryCsvRequestOpts({
+    bookingId: bookingId.value,
+  });
+
+  const routeData = router.resolve({
+    path: `${BASE_PATH}${requestOpts.path}`,
+    query: { bookingId: bookingId.value },
+  });
+
+  window.open(routeData.href, "_blank");
+};
 </script>
 
 <style scoped>

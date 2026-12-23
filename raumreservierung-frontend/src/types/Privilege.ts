@@ -9,6 +9,7 @@ interface ActionMap {
   bookings: Extract<Action, "read" | "write" | "manage" | "self">;
   appointments: Extract<Action, "self">;
   calendar: Extract<Action, "read" | "write">;
+  export: Extract<Action, "read">;
 }
 
 export const PRIVILEGE_DIVIDER = ":" as const;

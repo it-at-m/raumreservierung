@@ -5,6 +5,7 @@ import static de.muenchen.raumreservierung.common.ExceptionMessageConstants.MSG_
 import de.muenchen.raumreservierung.appointment.Appointment;
 import de.muenchen.raumreservierung.appointment.AppointmentService;
 import de.muenchen.raumreservierung.booking.dto.BookingFilterDTO;
+import de.muenchen.raumreservierung.booking.history.BookingHistoryService;
 import de.muenchen.raumreservierung.common.NotFoundException;
 import de.muenchen.raumreservierung.common.UnauthorizedActionException;
 import de.muenchen.raumreservierung.notification.StatusNotificationMailService;
@@ -50,6 +51,7 @@ public class BookingService {
     private final PersonService personService;
     private final BookingValidationService bookingValidationService;
     private final StatusNotificationMailService statusNotificationMailService;
+    private final BookingHistoryService bookingHistoryService;
 
     @PreAuthorize(Authorities.BOOKING_SELF)
     public Booking getById(final UUID bookingId) {
@@ -129,7 +131,7 @@ public class BookingService {
         final BookingStatus oldStatus = existingBooking.getStatus();
         bookingValidationService.validateBookingStatusTransitionOrThrowException(existingBooking, bookingUpdates);
         applyBookingUpdate(existingBooking, bookingUpdates);
-
+        bookingHistoryService.logUpdate(existingBooking, bookingUpdates);
         saveAndDetach(existingBooking, bookingUpdates);
         log.debug("Updated booking with id {}", existingBooking.getId());
         statusNotificationMailService.sendStatusNotificationMail(existingBooking, oldStatus);

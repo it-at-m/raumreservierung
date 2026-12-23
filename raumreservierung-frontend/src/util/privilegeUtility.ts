@@ -25,6 +25,7 @@ const rolePrivilegeMapping = {
     "users:read",
     "users:manage",
     "appointments:self",
+    "export:read",
   ],
   raumbuchung: [
     "bookings:self",
