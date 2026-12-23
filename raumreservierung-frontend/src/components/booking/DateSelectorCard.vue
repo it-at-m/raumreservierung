@@ -210,13 +210,13 @@ const validateApptStartWithinOccupancy = () =>
   !appointmentStart.value ||
   !occupancyStart.value ||
   appointmentStart.value >= occupancyStart.value ||
-  t("common.rules.apptStartBeforeOccupancy");
+  t("common.rules.apptStartOutsideOccupancy");
 
 const validateApptEndWithinOccupancy = () =>
   !appointmentEnd.value ||
   !occupancyEnd.value ||
   appointmentEnd.value <= occupancyEnd.value ||
-  t("common.rules.apptEndAfterOccupancy");
+  t("common.rules.apptEndOutsideOccupancy");
 </script>
 
 <style scoped></style>
