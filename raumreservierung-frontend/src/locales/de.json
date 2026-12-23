@@ -167,7 +167,8 @@
       "notes": "Notizen",
       "internalNotes": "Interne Notizen",
       "noRoomSelected": "Kein Raum gewählt",
-      "noSeatingSelected": "Keine Bestuhlung ausgewählt"
+      "noSeatingSelected": "Keine Bestuhlung ausgewählt",
+      "exportHistory": "Historie laden"
     },
     "bookingEditView": {
       "header": "Buchung bearbeiten",

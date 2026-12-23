@@ -5,12 +5,14 @@ import de.muenchen.raumreservierung.weekschedule.WeekScheduleService;
 import jakarta.servlet.http.HttpServletResponse;
 import java.time.LocalDate;
 import java.time.temporal.IsoFields;
+import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.apache.hc.core5.http.HttpHeaders;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -45,4 +47,16 @@ public class ExportController {
         return outputStream -> weekScheduleService.generateWeekSchedule(date, category, outputStream);
     }
 
+    @GetMapping(value = "/bookings/{bookingId}/history/csv", produces = "text/csv; charset=UTF-8")
+    @ResponseStatus(HttpStatus.OK)
+    public StreamingResponseBody exportBookingHistoryCsv(
+            @PathVariable final UUID bookingId,
+            final HttpServletResponse response) {
+
+        response.setHeader(
+                HttpHeaders.CONTENT_DISPOSITION,
+                String.format("attachment; filename=booking_%s_history_export.csv", bookingId));
+
+        return outputStream -> csvExportService.exportBookingHistoryAsCsv(bookingId, outputStream);
+    }
 }

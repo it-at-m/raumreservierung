@@ -17,6 +17,7 @@ public final class Authorities {
     public static final String ROOM_READ = "hasRole('" + Roles.ANWENDER + "')";
     public static final String USERS_MANAGE = "hasRole('" + Roles.RAUM_ADMIN + "')";
     public static final String USERS_READ = "hasRole('" + Roles.ANWENDER + "')";
+    public static final String BOOKING_MANAGE = "hasRole('" + Roles.RAUM_ADMIN + "')";
     public static final String BOOKING_READ = "hasRole('" + Roles.LESEBERECHTIGT + "')";
     public static final String BOOKING_SELF = "hasRole('" + Roles.ANWENDER + "')";
     public static final String APPOINTMENT_SELF = "hasRole('" + Roles.ANWENDER + "')";

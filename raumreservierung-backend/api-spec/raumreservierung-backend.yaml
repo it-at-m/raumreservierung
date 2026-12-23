@@ -831,6 +831,28 @@ paths:
               schema:
                 type: string
                 format: byte
+  /export/bookings/{bookingId}/history/csv:
+    get:
+      tags:
+      - export-controller
+      operationId: exportBookingHistoryCsv
+      parameters:
+      - name: bookingId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            text/csv;charset=UTF-8:
+              schema:
+                $ref: "#/components/schemas/StreamingResponseBody"
+            text/csv; charset=UTF-8:
+              schema:
+                $ref: "#/components/schemas/StreamingResponseBody"
   /export/bookings/pdf:
     get:
       tags:
