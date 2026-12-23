@@ -564,4 +564,59 @@ public class BookingServiceIntegrationTest {
         Booking reloaded = bookingRepository.findById(existingBooking.getId()).orElseThrow();
         assertThat(reloaded.getRoom()).isNull();
     }
+
+    @Test
+    void shouldDeleteOldBookingsAndReturnCount() {
+        int monthsOld = 6;
+        OffsetDateTime beforeSixMonth = OffsetDateTime.now().minusMonths(monthsOld);
+
+        ScheduleTemplate schedule1 = new ScheduleTemplate(
+                beforeSixMonth.minusHours(2),
+                beforeSixMonth,
+                beforeSixMonth.minusHours(1).minusMinutes(45),
+                beforeSixMonth.minusHours(1).minusMinutes(30));
+
+        ScheduleTemplate schedule2 = new ScheduleTemplate(
+                beforeSixMonth.minusMonths(1).minusHours(2),
+                beforeSixMonth.minusMonths(1),
+                beforeSixMonth.minusMonths(1).minusHours(1).minusMinutes(45),
+                beforeSixMonth.minusMonths(1).minusHours(1).minusMinutes(30));
+
+        ScheduleTemplate schedule3 = new ScheduleTemplate(
+                beforeSixMonth,
+                beforeSixMonth.plusHours(2),
+                beforeSixMonth.plusHours(1),
+                beforeSixMonth.plusHours(1).plusMinutes(45));
+
+        Booking booking1 = new Booking();
+        booking1.setTitle("TEST_1");
+        booking1.setStatus(BookingStatus.NEW);
+        booking1.setBookingType(BookingType.DEFAULT);
+        booking1.setBookedBy(internalPerson);
+        booking1.setOrganisationUnit("TEST_OU");
+        booking1.setSchedule(schedule1);
+        bookingRepository.save(booking1);
+
+        Booking booking2 = new Booking();
+        booking2.setTitle("TEST_2");
+        booking2.setStatus(BookingStatus.NEW);
+        booking2.setBookingType(BookingType.DEFAULT);
+        booking2.setBookedBy(internalPerson);
+        booking2.setOrganisationUnit("TEST_OU");
+        booking2.setSchedule(schedule2);
+        bookingRepository.save(booking2);
+
+        Booking booking3 = new Booking();
+        booking3.setTitle("TEST_3");
+        booking3.setStatus(BookingStatus.NEW);
+        booking3.setBookingType(BookingType.DEFAULT);
+        booking3.setBookedBy(internalPerson);
+        booking3.setOrganisationUnit("TEST_OU");
+        booking3.setSchedule(schedule3);
+        bookingRepository.save(booking3);
+
+        int bookingDeleted = bookingService.cleanupOldBookings(6);
+        assertThat(bookingDeleted).isEqualTo(2);
+
+    }
 }

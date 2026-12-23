@@ -41,7 +41,7 @@ import org.springframework.transaction.event.TransactionalEventListener;
 @Service
 @Slf4j
 @RequiredArgsConstructor
-@SuppressWarnings({"PMD.CommentDefaultAccessModifier", "PMD.CouplingBetweenObjects"})
+@SuppressWarnings({"PMD.CommentDefaultAccessModifier", "PMD.CouplingBetweenObjects", "PMD.GodClass"})
 public class BookingService {
     private final BookingRepository bookingRepository;
     private final EntityManager entityManager;
@@ -142,6 +142,12 @@ public class BookingService {
         bookingValidationService.checkAuthorityOrOwnershipOrThrowException(existingBooking, Roles.TERMIN_ORGANISATOR);
         log.debug("Deleted booking with id {}", bookingId);
         bookingRepository.deleteById(bookingId);
+    }
+
+    @Transactional
+    public int cleanupOldBookings(final int months) {
+        final OffsetDateTime cutOffDate = OffsetDateTime.now().minusMonths(months);
+        return bookingRepository.deleteByScheduleOccupancyEndBefore(cutOffDate);
     }
 
     /**

@@ -102,4 +102,6 @@ raumreservierung:
   scheduling:
     ext-person-cleanup: 0 0 4 1 * *
     file-attachment-cleanup: 0 0 * * * *
+    booking-cleanup: 0 0 0 1 * *
     max-ext-person-age-months: 14
+    max-booking-age-months: 24

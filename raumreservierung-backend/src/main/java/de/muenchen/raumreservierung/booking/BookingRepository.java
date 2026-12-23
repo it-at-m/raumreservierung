@@ -1,5 +1,6 @@
 package de.muenchen.raumreservierung.booking;
 
+import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -30,4 +31,6 @@ public interface BookingRepository extends JpaRepository<Booking, UUID>, JpaSpec
     List<Booking> findAllByBookedForId(UUID personId);
 
     List<Booking> findByRoomId(UUID roomId);
+
+    int deleteByScheduleOccupancyEndBefore(OffsetDateTime threshold);
 }
